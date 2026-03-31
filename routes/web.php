@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\StudentRegisterController;
 use App\Http\Controllers\Auth\AssociateRegisterController;
@@ -51,21 +52,44 @@ Route::get('/password/reset-confirmation', function () {
     return view('auth.reset-confirmation');
 })->name('password.reset.confirmation');
 
+// ==================== TEST MAIL ROUTE (Remove after testing) ====================
+Route::get('/test-mail', function () {
+    try {
+        Mail::raw('Test email from FOCUS Kenya!', function ($message) {
+            $message->to('test@example.com')
+                ->subject('Test Email from FOCUS Kenya');
+        });
+        return 'Email sent successfully! Check your Mailtrap inbox at https://mailtrap.io';
+    } catch (\Exception $e) {
+        return 'Error: ' . $e->getMessage();
+    }
+});
+
+// ==================== TEST CSRF ROUTE (Remove after testing) ====================
+Route::get('/test-csrf', function () {
+    return '<form method="POST" action="/test-post">' . csrf_field() . '<button type="submit">Test</button></form>';
+});
+
+Route::post('/test-post', function () {
+    return 'CSRF Working!';
+});
+
 // ==================== EMAIL VERIFICATION ROUTES ====================
-Route::get('/email/verify', [App\Http\Controllers\Auth\VerificationController::class, 'show'])
+Route::get('/email/verify', [VerificationController::class, 'show'])
     ->middleware('auth')
     ->name('verification.notice');
 
-Route::get('/email/verify/{id}/{hash}', [App\Http\Controllers\Auth\VerificationController::class, 'verify'])
+Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
     ->middleware(['auth', 'signed'])
     ->name('verification.verify');
 
-Route::post('/email/verification-notification', [App\Http\Controllers\Auth\VerificationController::class, 'resend'])
+Route::post('/email/verification-notification', [VerificationController::class, 'resend'])
     ->middleware(['auth', 'throttle:6,1'])
     ->name('verification.resend');
 
-Route::get('/email/verified', [App\Http\Controllers\Auth\VerificationController::class, 'success'])
+Route::get('/email/verified', [VerificationController::class, 'success'])
     ->name('verification.success');
+
 // ==================== AUTHENTICATED ROUTES ====================
 Route::middleware('auth')->group(function () {
 

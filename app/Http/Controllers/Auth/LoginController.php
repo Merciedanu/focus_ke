@@ -20,12 +20,10 @@ class LoginController extends Controller
     }
 
     /**
-     * Handle a login request to the application.
+     * Handle a login request.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
-     *
-     * @throws \Illuminate\Validation\ValidationException
      */
     public function login(Request $request)
     {
@@ -36,29 +34,24 @@ class LoginController extends Controller
         ]);
 
         $credentials = $request->only('email', 'password');
-
-        // Handle remember me - FIXED
         $remember = $request->has('remember') && $request->remember == '1';
 
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
 
-            // Check if user is active
             if (!$user->is_active) {
                 Auth::logout();
                 throw ValidationException::withMessages([
-                    'email' => 'Your account is deactivated. Please contact administrator.',
+                    'email' => 'Your account is deactivated.',
                 ]);
             }
 
-            // Check if email is verified for students and associates
             if (in_array($user->user_type, ['student', 'associate']) && !$user->hasVerifiedEmail()) {
                 Auth::logout();
                 return redirect()->route('verification.notice')
-                    ->with('error', 'Please verify your email address first. Check your inbox for the verification link.');
+                    ->with('error', 'Please verify your email address first.');
             }
 
-            // Redirect based on user type
             return $this->redirectBasedOnRole($user);
         }
 
@@ -68,7 +61,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Redirect users based on their role.
+     * Redirect users based on role.
      *
      * @param  \App\Models\User  $user
      * @return \Illuminate\Http\RedirectResponse
@@ -97,7 +90,7 @@ class LoginController extends Controller
     }
 
     /**
-     * Log the user out of the application.
+     * Log the user out.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse

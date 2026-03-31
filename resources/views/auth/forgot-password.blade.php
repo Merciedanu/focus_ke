@@ -7,74 +7,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Forgot Password - FOCUS Kenya</title>
 
-    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
             font-family: 'Inter', sans-serif;
             background: #0b1a2b;
-            overflow-x: hidden;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                transform: translateY(0px) translateX(0px);
-            }
-
-            50% {
-                transform: translateY(-20px) translateX(10px);
-            }
-        }
-
-        .float-animation {
-            animation: float 8s ease-in-out infinite;
-        }
-
-        @keyframes glowPulse {
-
-            0%,
-            100% {
-                opacity: 0.3;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 0.6;
-                transform: scale(1.05);
-            }
-        }
-
-        .glow-pulse {
-            animation: glowPulse 4s ease-in-out infinite;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .slide-up {
-            animation: slideUp 0.6s ease-out forwards;
         }
 
         .input-group {
@@ -118,6 +58,7 @@
 
         .btn-glow {
             transition: all 0.3s ease;
+            cursor: pointer;
         }
 
         .btn-glow:hover {
@@ -146,16 +87,13 @@
 </head>
 
 <body>
-    <div class="min-h-screen flex items-center justify-center relative overflow-hidden">
-        <!-- Background Glow Elements -->
-        <div class="absolute w-[600px] h-[600px] bg-orange-500 opacity-20 blur-3xl rounded-full top-1/4 left-1/4 glow-pulse"></div>
-        <div class="absolute w-[500px] h-[500px] bg-blue-500 opacity-10 blur-3xl rounded-full bottom-1/4 right-1/4 float-animation"></div>
-
-        <!-- Main Card -->
-        <div class="relative w-[550px] bg-[#0f243d]/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-blue-500/20 p-12 slide-up">
+    <!-- Debug: CSRF Token exists? -->
+    <div style="display:none;">Token: {{ csrf_token() }}</div>
+    <div class="min-h-screen flex items-center justify-center">
+        <div class="relative w-[550px] bg-[#0f243d]/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-blue-500/20 p-12">
 
             <div class="text-center mb-8">
-                <div class="w-20 h-20 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                <div class="w-20 h-20 bg-orange-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fas fa-key text-orange-500 text-3xl"></i>
                 </div>
                 <h2 class="text-3xl font-bold text-white mb-2">Forgot Password?</h2>
@@ -168,12 +106,6 @@
             </div>
             @endif
 
-            @if(session('error'))
-            <div class="error-message">
-                <i class="fas fa-exclamation-circle mr-2"></i> {{ session('error') }}
-            </div>
-            @endif
-
             @if($errors->any())
             <div class="error-message">
                 @foreach($errors->all() as $error)
@@ -182,7 +114,6 @@
             </div>
             @endif
 
-            <!-- IMPORTANT: CSRF token is included here -->
             <form method="POST" action="{{ route('password.email') }}">
                 @csrf
 
@@ -197,15 +128,12 @@
             </form>
 
             <div class="mt-6 text-center">
-                <p class="text-gray-400 text-sm">Remember your password?
-                    <a href="{{ route('login') }}" class="text-orange-500 hover:text-orange-400 transition">Back to Login</a>
-                </p>
+                <a href="{{ route('login') }}" class="text-orange-500 hover:text-orange-400 transition">Back to Login</a>
             </div>
         </div>
     </div>
 
     <script>
-        // Floating label fix
         document.querySelectorAll('input').forEach(input => {
             if (input.value) {
                 input.dispatchEvent(new Event('input', {
