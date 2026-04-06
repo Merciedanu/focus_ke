@@ -3,32 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
-use Illuminate\Auth\Events\Verified;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
 
 class VerificationController extends Controller
 {
     /**
-     * Where to redirect users after verification.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/login';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        // FIXED: For Laravel 11, we don't use middleware() in constructor
-        // Instead, middleware is defined in routes/web.php
-    }
-
-    /**
-     * Show the email verification notice.
+     * Show the email verification notice page.
      *
      * @return \Illuminate\View\View
      */
@@ -38,28 +20,20 @@ class VerificationController extends Controller
     }
 
     /**
-     * Mark the authenticated user's email address as verified.
+     * Handle email verification via signed URL.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \Illuminate\Foundation\Auth\EmailVerificationRequest  $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function verify(Request $request)
+    public function verify(EmailVerificationRequest $request): RedirectResponse
     {
-        $user = $request->user();
+        // Fulfill the verification request (validates, updates DB, fires Verified event)
+        $request->fulfill();
 
-        if ($user->hasVerifiedEmail()) {
-            return redirect()->route('login')->with('success', 'Your email is already verified!');
-        }
-
-        if ($user->markEmailAsVerified()) {
-            event(new Verified($user));
-
-            Auth::logout();
-
-            return redirect()->route('verification.success')->with('success', 'Email verified successfully! Please login to continue.');
-        }
-
-        return redirect()->route('verification.notice')->with('error', 'Unable to verify email. Please try again.');
+        // This sets email_verified_at to current timestamp
+        // Redirect to success page after verification
+        return redirect()->route('verification.success')
+            ->with('success', 'Email verified successfully! Please login to continue.');
     }
 
     /**
@@ -68,12 +42,13 @@ class VerificationController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function resend(Request $request)
+    public function resend(Request $request): RedirectResponse
     {
         $user = $request->user();
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->route('login')->with('success', 'Your email is already verified!');
+            return redirect()->route('login')
+                ->with('success', 'Your email is already verified!');
         }
 
         $user->sendEmailVerificationNotification();
@@ -82,7 +57,7 @@ class VerificationController extends Controller
     }
 
     /**
-     * Show verification success page.
+     * Show the email verification success page.
      *
      * @return \Illuminate\View\View
      */

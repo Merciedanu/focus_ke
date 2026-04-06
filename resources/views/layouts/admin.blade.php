@@ -130,10 +130,13 @@
                         <span>Products</span>
                     </a>
 
+                    {{-- Only show categories link if route exists --}}
+                    @if(Route::has('admin.categories.index'))
                     <a href="{{ route('admin.categories.index') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg {{ request()->routeIs('admin.categories.*') ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100' }} transition">
                         <i class="fas fa-tags w-5"></i>
                         <span>Categories</span>
                     </a>
+                    @endif
 
                     <a href="{{ route('admin.orders.index') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg {{ request()->routeIs('admin.orders.*') ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100' }} transition">
                         <i class="fas fa-shopping-cart w-5"></i>
@@ -145,17 +148,22 @@
                         <span>Users</span>
                     </a>
 
-                    <a href="{{ route('admin.reports.index') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg {{ request()->routeIs('admin.reports.*') ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100' }} transition">
+                    {{-- Only show reports link if route exists --}}
+                    @if(Route::has('admin.reports.sales'))
+                    <a href="{{ route('admin.reports.sales') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg {{ request()->routeIs('admin.reports.*') ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100' }} transition">
                         <i class="fas fa-chart-bar w-5"></i>
                         <span>Reports</span>
                     </a>
+                    @endif
 
-                    <a href="{{ route('admin.settings') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg {{ request()->routeIs('admin.settings') ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100' }} transition">
+                    {{-- Only show settings link if route exists --}}
+                    @if(Route::has('admin.settings.index'))
+                    <a href="{{ route('admin.settings.index') }}" class="flex items-center space-x-3 px-4 py-3 rounded-lg {{ request()->routeIs('admin.settings.*') ? 'bg-primary text-white' : 'text-gray-700 hover:bg-gray-100' }} transition">
                         <i class="fas fa-cog w-5"></i>
                         <span>Settings</span>
                     </a>
+                    @endif
                 </nav>
-
                 <div class="absolute bottom-6 left-6 right-6">
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

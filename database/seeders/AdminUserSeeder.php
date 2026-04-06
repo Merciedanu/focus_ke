@@ -2,150 +2,209 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class AdminUserSeeder extends Seeder
 {
-    public function run(): void
+    public function run()
     {
-        // Create Super Admin
-        $superAdmin = User::create([
-            'first_name' => 'Super',
-            'last_name' => 'Admin',
-            'email' => 'superadmin@focuskenya.com',
-            'phone_number' => '0712345678',
-            'password' => Hash::make('password123'),
-            'user_type' => 'super_admin',
-            'registration_number' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $superAdmin->assignRole('super_admin');
+        $this->command->info('Creating admin users...');
 
-        // Create Admin
-        $admin = User::create([
-            'first_name' => 'System',
-            'last_name' => 'Admin',
-            'email' => 'admin@focuskenya.com',
-            'phone_number' => '0712345679',
-            'password' => Hash::make('password123'),
-            'user_type' => 'admin',
-            'registration_number' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $admin->assignRole('admin');
+        // Create or update admin user
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@focuskenya.com'],
+            [
+                'first_name' => 'Admin',
+                'last_name' => 'User',
+                'email' => 'admin@focuskenya.com',
+                'phone_number' => '0700000000',
+                'password' => Hash::make('password123'),
+                'user_type' => 'admin',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
 
-        // Create TATUA Staff
-        $tatuaStaff = User::create([
-            'first_name' => 'TATUA',
-            'last_name' => 'Manager',
-            'email' => 'tatua@focuskenya.com',
-            'phone_number' => '0712345680',
-            'password' => Hash::make('password123'),
-            'user_type' => 'tatua_staff',
-            'registration_number' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $tatuaStaff->assignRole('tatua_staff');
-
-        // Create Bookstalls Staff
-        $bookstallsStaff = User::create([
-            'first_name' => 'Bookstalls',
-            'last_name' => 'Manager',
-            'email' => 'bookstalls@focuskenya.com',
-            'phone_number' => '0712345681',
-            'password' => Hash::make('password123'),
-            'user_type' => 'bookstalls_staff',
-            'registration_number' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $bookstallsStaff->assignRole('bookstalls_staff');
-
-        // Create sample student (without campus assignment - they will select during registration)
-        $student = User::create([
-            'first_name' => 'John',
-            'last_name' => 'Student',
-            'email' => 'student@focuskenya.com',
-            'phone_number' => '0712345682',
-            'password' => Hash::make('password123'),
-            'user_type' => 'student',
-            'registration_number' => 'STU2024001',
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $student->assignRole('student');
-
-        // Create sample associate
-        $associate = User::create([
-            'first_name' => 'Jane',
-            'last_name' => 'Associate',
-            'email' => 'associate@focuskenya.com',
-            'phone_number' => '0712345683',
-            'password' => Hash::make('password123'),
-            'user_type' => 'associate',
-            'registration_number' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $associate->assignRole('associate');
-
-        // Get first campus for STEM/CMF assignment
-        $firstCampus = \App\Models\Campus::first();
-
-        // Create STEM user
-        $stem = User::create([
-            'first_name' => 'Sarah',
-            'last_name' => 'STEM',
-            'email' => 'stem@focuskenya.com',
-            'phone_number' => '0712345684',
-            'password' => Hash::make('password123'),
-            'user_type' => 'stem',
-            'campus_id' => $firstCampus ? $firstCampus->id : null,
-            'registration_number' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $stem->assignRole('stem');
-
-        // Create CMF user
-        $cmf = User::create([
-            'first_name' => 'Peter',
-            'last_name' => 'CMF',
-            'email' => 'cmf@focuskenya.com',
-            'phone_number' => '0712345685',
-            'password' => Hash::make('password123'),
-            'user_type' => 'cmf',
-            'campus_id' => $firstCampus ? $firstCampus->id : null,
-            'registration_number' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
-        $cmf->assignRole('cmf');
-
-        // Create campus assignments for STEM and CMF if campus exists
-        if ($firstCampus) {
-            \App\Models\CampusAssignment::create([
-                'user_id' => $stem->id,
-                'campus_id' => $firstCampus->id,
-                'role' => 'stem',
-                'assigned_by' => $admin->id,
-                'assigned_date' => now(),
-                'is_active' => true
-            ]);
-
-            \App\Models\CampusAssignment::create([
-                'user_id' => $cmf->id,
-                'campus_id' => $firstCampus->id,
-                'role' => 'cmf',
-                'assigned_by' => $admin->id,
-                'assigned_date' => now(),
-                'is_active' => true
-            ]);
+        // Assign admin role
+        $adminRole = Role::where('name', 'admin')->first();
+        if ($adminRole && !$admin->hasRole('admin')) {
+            $admin->assignRole($adminRole);
+            $this->command->info('Admin user created/updated with admin role');
+        } else {
+            $this->command->info('Admin user already exists with admin role');
         }
+
+        // Create or update super admin user
+        $superAdmin = User::updateOrCreate(
+            ['email' => 'superadmin@focuskenya.com'],
+            [
+                'first_name' => 'Super',
+                'last_name' => 'Admin',
+                'email' => 'superadmin@focuskenya.com',
+                'phone_number' => '0712345678',
+                'password' => Hash::make('password123'),
+                'user_type' => 'super_admin',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Assign super admin role
+        $superAdminRole = Role::where('name', 'super_admin')->first();
+        if ($superAdminRole && !$superAdmin->hasRole('super_admin')) {
+            $superAdmin->assignRole($superAdminRole);
+            $this->command->info('Super admin user created/updated with super_admin role');
+        } else {
+            $this->command->info('Super admin user already exists with super_admin role');
+        }
+
+        // Create or update STEM user
+        $stem = User::updateOrCreate(
+            ['email' => 'stem@focuskenya.com'],
+            [
+                'first_name' => 'STEM',
+                'last_name' => 'Leader',
+                'email' => 'stem@focuskenya.com',
+                'phone_number' => '0723456789',
+                'password' => Hash::make('password123'),
+                'user_type' => 'stem',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $stemRole = Role::where('name', 'stem')->first();
+        if ($stemRole && !$stem->hasRole('stem')) {
+            $stem->assignRole($stemRole);
+            $this->command->info('STEM user created/updated');
+        }
+
+        // Create or update CMF user
+        $cmf = User::updateOrCreate(
+            ['email' => 'cmf@focuskenya.com'],
+            [
+                'first_name' => 'CMF',
+                'last_name' => 'Leader',
+                'email' => 'cmf@focuskenya.com',
+                'phone_number' => '0734567890',
+                'password' => Hash::make('password123'),
+                'user_type' => 'cmf',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $cmfRole = Role::where('name', 'cmf')->first();
+        if ($cmfRole && !$cmf->hasRole('cmf')) {
+            $cmf->assignRole($cmfRole);
+            $this->command->info('CMF user created/updated');
+        }
+
+        // Create or update TATUA Staff user
+        $tatuaStaff = User::updateOrCreate(
+            ['email' => 'tatua@focuskenya.com'],
+            [
+                'first_name' => 'TATUA',
+                'last_name' => 'Staff',
+                'email' => 'tatua@focuskenya.com',
+                'phone_number' => '0745678901',
+                'password' => Hash::make('password123'),
+                'user_type' => 'tatua_staff',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $tatuaStaffRole = Role::where('name', 'tatua_staff')->first();
+        if ($tatuaStaffRole && !$tatuaStaff->hasRole('tatua_staff')) {
+            $tatuaStaff->assignRole($tatuaStaffRole);
+            $this->command->info('TATUA Staff user created/updated');
+        }
+
+        // Create or update Bookstalls Staff user
+        $bookstallsStaff = User::updateOrCreate(
+            ['email' => 'bookstalls@focuskenya.com'],
+            [
+                'first_name' => 'Bookstalls',
+                'last_name' => 'Staff',
+                'email' => 'bookstalls@focuskenya.com',
+                'phone_number' => '0756789012',
+                'password' => Hash::make('password123'),
+                'user_type' => 'bookstalls_staff',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $bookstallsStaffRole = Role::where('name', 'bookstalls_staff')->first();
+        if ($bookstallsStaffRole && !$bookstallsStaff->hasRole('bookstalls_staff')) {
+            $bookstallsStaff->assignRole($bookstallsStaffRole);
+            $this->command->info('Bookstalls Staff user created/updated');
+        }
+
+        // Create or update Student user (for testing)
+        $student = User::updateOrCreate(
+            ['email' => 'student@focuskenya.com'],
+            [
+                'first_name' => 'Test',
+                'last_name' => 'Student',
+                'email' => 'student@focuskenya.com',
+                'phone_number' => '0767890123',
+                'password' => Hash::make('password123'),
+                'user_type' => 'student',
+                'campus_id' => 1, // Assuming campus ID 1 exists
+                'registration_number' => 'FOCUS/2024/0001',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $studentRole = Role::where('name', 'student')->first();
+        if ($studentRole && !$student->hasRole('student')) {
+            $student->assignRole($studentRole);
+            $this->command->info('Test Student user created/updated');
+        }
+
+        // Create or update Associate user (for testing)
+        $associate = User::updateOrCreate(
+            ['email' => 'associate@focuskenya.com'],
+            [
+                'first_name' => 'Test',
+                'last_name' => 'Associate',
+                'email' => 'associate@focuskenya.com',
+                'phone_number' => '0778901234',
+                'password' => Hash::make('password123'),
+                'user_type' => 'associate',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        $associateRole = Role::where('name', 'associate')->first();
+        if ($associateRole && !$associate->hasRole('associate')) {
+            $associate->assignRole($associateRole);
+            $this->command->info('Test Associate user created/updated');
+        }
+
+        $this->command->info('✓ AdminUserSeeder completed successfully!');
+
+        // Display summary
+        $this->command->newLine();
+        $this->command->table(
+            ['Email', 'Role', 'Status'],
+            [
+                ['admin@focuskenya.com', 'Admin', $admin->hasRole('admin') ? 'Active' : 'Inactive'],
+                ['superadmin@focuskenya.com', 'Super Admin', $superAdmin->hasRole('super_admin') ? 'Active' : 'Inactive'],
+                ['stem@focuskenya.com', 'STEM', $stem->hasRole('stem') ? 'Active' : 'Inactive'],
+                ['cmf@focuskenya.com', 'CMF', $cmf->hasRole('cmf') ? 'Active' : 'Inactive'],
+                ['tatua@focuskenya.com', 'TATUA Staff', $tatuaStaff->hasRole('tatua_staff') ? 'Active' : 'Inactive'],
+                ['bookstalls@focuskenya.com', 'Bookstalls Staff', $bookstallsStaff->hasRole('bookstalls_staff') ? 'Active' : 'Inactive'],
+                ['student@focuskenya.com', 'Student', $student->hasRole('student') ? 'Active' : 'Inactive'],
+                ['associate@focuskenya.com', 'Associate', $associate->hasRole('associate') ? 'Active' : 'Inactive'],
+            ]
+        );
     }
 }

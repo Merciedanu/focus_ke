@@ -3,13 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use App\Http\Middleware\StudentMiddleware;
-use App\Http\Middleware\AssociateMiddleware;
-use App\Http\Middleware\StemMiddleware;
-use App\Http\Middleware\CmfMiddleware;
-use App\Http\Middleware\TatuaStaffMiddleware;
-use App\Http\Middleware\BookstallsStaffMiddleware;
-use App\Http\Middleware\AdminMiddleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -21,13 +15,39 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Register middleware aliases
         $middleware->alias([
-            'student' => StudentMiddleware::class,
-            'associate' => AssociateMiddleware::class,
-            'stem' => StemMiddleware::class,
-            'cmf' => CmfMiddleware::class,
-            'tatua_staff' => TatuaStaffMiddleware::class,
-            'bookstalls_staff' => BookstallsStaffMiddleware::class,
-            'admin' => AdminMiddleware::class,
+            // Spatie Permission Middleware
+            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+
+            // Custom Role Middleware
+            'student' => \App\Http\Middleware\StudentMiddleware::class,
+            'associate' => \App\Http\Middleware\AssociateMiddleware::class,
+            'stem' => \App\Http\Middleware\StemMiddleware::class,
+            'cmf' => \App\Http\Middleware\CmfMiddleware::class,
+            'tatua_staff' => \App\Http\Middleware\TatuaStaffMiddleware::class,
+            'bookstalls_staff' => \App\Http\Middleware\BookstallsStaffMiddleware::class,
+            'admin' => \App\Http\Middleware\AdminMiddleware::class,
+        ]);
+
+        // Register web middleware group
+        $middleware->web([
+            \Illuminate\Cookie\Middleware\EncryptCookies::class,
+            \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+        ]);
+
+        // Register global middleware
+        $middleware->use([
+            \Illuminate\Http\Middleware\TrustProxies::class,
+            \Illuminate\Http\Middleware\HandleCors::class,
+            \Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance::class,
+            \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
+            \Illuminate\Foundation\Http\Middleware\TrimStrings::class,
+            \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

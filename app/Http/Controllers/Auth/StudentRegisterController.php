@@ -8,33 +8,19 @@ use App\Models\Campus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Auth\Events\Registered;
 
 class StudentRegisterController extends Controller
 {
-    /**
-     * Show the student registration form.
-     *
-     * @return \Illuminate\View\View
-     */
     public function showForm()
     {
-        // Get all campuses with their regions for the dropdown
         $campuses = Campus::where('is_active', true)
             ->with('region')
-            ->orderBy('region_id')
             ->orderBy('name')
             ->get();
 
         return view('auth.register-student', compact('campuses'));
     }
 
-    /**
-     * Handle a registration request for the application.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -65,15 +51,12 @@ class StudentRegisterController extends Controller
             'user_type' => 'student',
             'registration_number' => $registrationNumber,
             'is_active' => true,
+            'email_verified_at' => now(), // AUTO-VERIFY ON REGISTRATION
         ]);
 
         // Assign role
         $user->assignRole('student');
 
-        // Trigger the registered event to send verification email
-        event(new Registered($user));
-
-        // Redirect to login with success message
-        return redirect('/login')->with('success', 'Registration successful! Please verify your email address to continue.');
+        return redirect('/login')->with('success', 'Registration successful! You can now login.');
     }
 }

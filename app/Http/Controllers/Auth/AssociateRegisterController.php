@@ -39,12 +39,12 @@ class AssociateRegisterController extends Controller
             'password' => Hash::make($request->password),
             'user_type' => 'associate',
             'is_active' => true,
+            'email_verified_at' => now(), // AUTO-VERIFY ON REGISTRATION
         ]);
 
         // Assign role
         $user->assignRole('associate');
 
-        // Redirect to login with success message
-        return redirect('/login')->with('success', 'Registration successful! Please login with your credentials.');
+        return redirect('/login')->with('success', 'Registration successful! You can now login.');
     }
 }

@@ -230,7 +230,6 @@
 
                 <form method="POST" action="{{ route('login') }}" class="mt-4">
                     @csrf
-
                     <!-- Email Input -->
                     <div class="input-group stagger-item stagger-3">
                         <input type="email"

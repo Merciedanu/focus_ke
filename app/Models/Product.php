@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
+use App\Helpers\Helpers;
 
 class Product extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'category_id',
         'name',
@@ -17,71 +19,100 @@ class Product extends Model
         'source',
         'low_stock_threshold',
         'is_active',
-        'image'
+        'image',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
+        'low_stock_threshold' => 'integer',
     ];
 
-    public function category(): BelongsTo
+    // Relationships
+    public function category()
     {
         return $this->belongsTo(ProductCategory::class, 'category_id');
     }
 
-    public function prices(): HasMany
+    public function prices()
     {
         return $this->hasMany(ProductPrice::class);
     }
 
-    public function currentPriceForStudent()
-    {
-        return $this->hasOne(ProductPrice::class)
-            ->where('user_type', 'student')
-            ->where('is_current', true);
-    }
-
-    public function currentPriceForAssociate()
-    {
-        return $this->hasOne(ProductPrice::class)
-            ->where('user_type', 'associate')
-            ->where('is_current', true);
-    }
-
-    public function getFormattedStudentPriceAttribute()
-    {
-        $price = $this->currentPriceForStudent;
-        return $price ? 'KES ' . number_format($price->price, 2) : 'Coming Soon';
-    }
-
-    public function getFormattedAssociatePriceAttribute()
-    {
-        $price = $this->currentPriceForAssociate;
-        return $price ? 'KES ' . number_format($price->price, 2) : 'Coming Soon';
-    }
-
-    public function stock(): HasOne
+    public function stock()
     {
         return $this->hasOne(ProductStock::class);
     }
 
-    public function orderItems(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
-    }
-
-    public function stockMovements(): HasMany
+    public function stockMovements()
     {
         return $this->hasMany(StockMovement::class);
     }
 
-    public function lowStockAlerts(): HasMany
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function lowStockAlerts()
     {
         return $this->hasMany(LowStockAlert::class);
     }
 
-    public function getCurrentStockAttribute(): int
+    // Helper Methods
+    public function getPrice($userType = 'student')
+    {
+        $price = $this->prices()
+            ->where('user_type', $userType)
+            ->where('is_current', true)
+            ->first();
+
+        return $price ? $price->price : 0;
+    }
+
+    public function getCurrentStock()
     {
         return $this->stock ? $this->stock->quantity : 0;
+    }
+
+    public function isLowStock()
+    {
+        return $this->getCurrentStock() <= $this->low_stock_threshold;
+    }
+
+    public function getImageUrl()
+    {
+        return $this->image ? Storage::url($this->image) : null;
+    }
+
+    // Scopes
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeBySource($query, $source)
+    {
+        return $query->where('source', $source);
+    }
+
+    public function scopeLowStock($query)
+    {
+        return $query->whereHas('stock', function ($q) {
+            $q->whereRaw('quantity <= products.low_stock_threshold');
+        });
+    }
+    public function getFormattedPrice($userType = 'student')
+    {
+        return Helpers::formatMoney($this->getPrice($userType));
+    }
+
+    public function getFormattedStockValue()
+    {
+        return Helpers::formatMoney(Helpers::calculateStockValue($this));
+    }
+
+    public function getShortDescription()
+    {
+        return Helpers::truncate($this->description, 100);
     }
 }

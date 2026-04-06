@@ -44,8 +44,7 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Helpers/PriceHelper.php",
-            "app/Helpers/ImageHelper.php"
+            "app/Helpers/Helpers.php"
         ]
     },
     "autoload-dev": {
