@@ -334,3 +334,17 @@ class Helpers
         ];
     }
 }
+if (!function_exists('getUserFullName')) {
+    function getUserFullName($user)
+    {
+        if (!$user) return 'N/A';
+        return "{$user->first_name} {$user->last_name}";
+    }
+}
+
+if (!function_exists('formatMoney')) {
+    function formatMoney($amount)
+    {
+        return 'KSh ' . number_format($amount, 2);
+    }
+}

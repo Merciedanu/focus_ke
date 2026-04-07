@@ -1,8 +1,14 @@
 (function () {
     const csscls = PhpDebugBar.utils.makecsscls('phpdebugbar-widgets-');
 
+    // Enable sf-dump-compact CSS (hide collapsed nodes). Symfony's Sfdump sets
+    // this for HTML dumps; the JSON vardumper needs it too.
+    document.documentElement.classList.add('sf-js-enabled');
+
     const lazyStore = new Map();
     let lazySeq = 0;
+    const escMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+    const escRe = /[&<>"]/g;
 
     /**
      * Renders a JSON variable dump as HTML with lazy-rendered collapsed nodes.
@@ -26,13 +32,12 @@
             if (data && typeof data === 'object' && '_sd' in data) {
                 const pre = document.createElement('pre');
                 pre.className = 'sf-dump';
-                pre.setAttribute('data-indent-pad', '  ');
 
                 const savedDepth = this.expandedDepth;
                 if (typeof data._sd === 'number') {
                     this.expandedDepth = data._sd;
                 }
-                pre.innerHTML = this.nodeToHtml(data, 0, '') + '\n';
+                pre.innerHTML = this.nodeToHtml(data, 0) + '\n';
                 this.expandedDepth = savedDepth;
 
                 return pre;
@@ -41,15 +46,91 @@
             return data;
         }
 
-        esc(s) {
-            return String(s)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        renderPlain(value) {
+            const pre = document.createElement('pre');
+            pre.className = 'sf-dump';
+            const savedDepth = this.expandedDepth;
+            this.expandedDepth = 0;
+            pre.innerHTML = this.plainToHtml(value, 0) + '\n';
+            this.expandedDepth = savedDepth;
+            return pre;
         }
 
-        nodeToHtml(node, depth, indent) {
+        plainToHtml(value, depth) {
+            if (value === null) return '<span class=sf-dump-const>null</span>';
+            switch (typeof value) {
+                case 'boolean':
+                    return '<span class=sf-dump-const>' + value + '</span>';
+                case 'number':
+                    return '<span class=sf-dump-num>' + this.esc(String(value)) + '</span>';
+                case 'string':
+                    return '"<span class=sf-dump-str>' + this.esc(value) + '</span>"';
+                case 'object': {
+                    const isIndexed = Array.isArray(value);
+                    const keys = isIndexed ? null : Object.keys(value);
+                    const len = isIndexed ? value.length : keys.length;
+
+                    if (len === 0) return '[]';
+
+                    const expanded = depth < this.expandedDepth;
+                    let html = '<span class=sf-dump-note>array:' + len + '</span> [';
+                    html += '<a class=sf-dump-toggle><span>' + (expanded ? '▼' : '▶') + '</span></a>';
+
+                    // Preview
+                    const previewParts = [];
+                    const maxPreview = Math.min(len, 8);
+                    for (let i = 0; i < maxPreview; i++) {
+                        const k = isIndexed ? i : keys[i];
+                        const v = isIndexed ? value[i] : value[keys[i]];
+                        const pv = v === null ? 'null'
+                            : typeof v === 'string' ? '"' + this.esc(v.length > 40 ? v.substring(0, 40) + '…' : v) + '"'
+                            : typeof v === 'boolean' ? String(v)
+                            : typeof v === 'number' ? String(v)
+                            : '[…]';
+                        previewParts.push(isIndexed ? pv : this.esc(String(k)) + ': ' + pv);
+                    }
+                    let preview = previewParts.join(', ');
+                    if (len > maxPreview) preview += ', …';
+                    html += '<span class="sf-dump-preview' + (expanded ? ' sf-dump-hidden' : '') + '"> ' + preview + ' ]</span>';
+
+                    if (expanded) {
+                        html += '<samp class=sf-dump-expanded>';
+                        html += this.plainChildrenToHtml(value, isIndexed, keys, depth);
+                        html += '</samp>';
+                    } else {
+                        const id = ++lazySeq;
+                        lazyStore.set(id, { plain: value, isArr: isIndexed, keys, depth, renderer: this, expandedDepth: this.expandedDepth });
+                        html += '<samp class=sf-dump-compact data-lazy=' + id + '></samp>';
+                    }
+                    html += '<span class="sf-dump-close' + (expanded ? '' : ' sf-dump-hidden') + '">]</span>';
+                    return html;
+                }
+                default:
+                    return this.esc(String(value));
+            }
+        }
+
+        plainChildrenToHtml(value, isIndexed, keys, depth) {
+            const len = isIndexed ? value.length : keys.length;
+            let html = '';
+            for (let i = 0; i < len; i++) {
+                if (i > 0) html += '\n';
+                if (isIndexed) {
+                    html += '<span class=sf-dump-index>' + i + '</span> => ';
+                    html += this.plainToHtml(value[i], depth + 1);
+                } else {
+                    html += '"<span class=sf-dump-key>' + this.esc(keys[i]) + '</span>" => ';
+                    html += this.plainToHtml(value[keys[i]], depth + 1);
+                }
+            }
+            return html;
+        }
+
+        esc(s) {
+            return String(s).replace(escRe, m => escMap[m]);
+        }
+
+        nodeToHtml(node, depth) {
             if (!node || typeof node !== 'object') {
                 return '<span class=sf-dump-const>null</span>';
             }
@@ -60,7 +141,7 @@
                 case 'r':
                     return this.stringToHtml(node);
                 case 'h':
-                    return this.hashToHtml(node, depth, indent);
+                    return this.hashToHtml(node, depth);
                 default:
                     return this.esc(JSON.stringify(node));
             }
@@ -93,7 +174,7 @@
             return html;
         }
 
-        hashToHtml(node, depth, indent) {
+        hashToHtml(node, depth) {
             const children = node.c || [];
             const hasChildren = children.length > 0;
             const ht = node.ht;
@@ -101,7 +182,6 @@
             const isResource = (ht === 5);
             const isArray = (ht === 1 || ht === 2);
             const closingChar = isArray ? ']' : '}';
-            const childIndent = indent + '  ';
             const expanded = depth < this.expandedDepth;
 
             let html = '';
@@ -113,8 +193,9 @@
                     html += '<span class=sf-dump-note>' + this.esc(String(node.cls)) + '</span> ';
                 }
                 html += '{';
-                if (node.ref && node.ref.s) {
-                    ref = '<span class=sf-dump-ref>#' + this.esc(String(node.ref.s)) + '</span> ';
+                const refId = typeof node.ref === 'number' ? node.ref : node.ref?.s;
+                if (refId) {
+                    ref = '<span class=sf-dump-ref>#' + this.esc(String(refId)) + '</span> ';
                 }
             } else if (isResource) {
                 html += '<span class=sf-dump-note>' + this.esc(String(node.cls || 'resource')) + '</span>';
@@ -145,69 +226,121 @@
             // Toggle anchor (includes ref if present)
             html += '<a class=sf-dump-toggle>' + ref + '<span>' + (expanded ? '▼' : '▶') + '</span></a>';
 
+            // Inline preview (visible when collapsed)
+            const preview = this.previewHtml(children, node.cut, ht);
+            html += '<span class="sf-dump-preview' + (expanded ? ' sf-dump-hidden' : '') + '"> ' + preview + ' ' + closingChar + '</span>';
+
             if (expanded) {
                 // Render children eagerly
-                html += '<samp data-depth=' + (depth + 1) + ' class=sf-dump-expanded>';
-                html += this.childrenToHtml(children, node.cut, depth, childIndent, indent, ht);
+                html += '<samp class=sf-dump-expanded>';
+                html += this.childrenToHtml(children, node.cut, depth, ht);
                 html += '</samp>';
             } else {
                 // Lazy placeholder — store data, emit empty samp
                 const id = ++lazySeq;
                 lazyStore.set(id, {
-                    children: children,
+                    children,
                     cut: node.cut,
-                    depth: depth,
-                    childIndent: childIndent,
-                    indent: indent,
-                    ht: ht,
+                    depth,
+                    ht,
                     renderer: this,
                     expandedDepth: this.expandedDepth
                 });
-                html += '<samp data-depth=' + (depth + 1) + ' class=sf-dump-compact data-lazy=' + id + '></samp>';
+                html += '<samp class=sf-dump-compact data-lazy=' + id + '></samp>';
             }
 
-            html += closingChar;
+            html += '<span class="sf-dump-close' + (expanded ? '' : ' sf-dump-hidden') + '">' + closingChar + '</span>';
             return html;
         }
 
-        childrenToHtml(children, cut, depth, childIndent, indent, ht) {
+        previewHtml(children, cut, ht) {
+            const maxItems = 8;
+            const parts = [];
+            const isIndexed = (ht === 2);
+
+            for (let i = 0; i < Math.min(children.length, maxItems); i++) {
+                const entry = children[i];
+                const val = this.previewValue(entry.n);
+
+                if (isIndexed) {
+                    parts.push(val);
+                } else {
+                    const key = (entry.k !== undefined) ? entry.k : i;
+                    parts.push(this.esc(String(key)) + ': ' + val);
+                }
+            }
+
+            let result = parts.join(', ');
+            if (children.length > maxItems || cut > 0) {
+                result += ', …';
+            }
+            return result;
+        }
+
+        previewValue(node) {
+            if (!node || typeof node !== 'object') return '<span class=sf-dump-const>null</span>';
+
+            switch (node.t) {
+                case 's':
+                    return this.scalarToHtml(node);
+                case 'r': {
+                    const str = node.v.length > 40 ? node.v.substring(0, 40) + '…' : node.v;
+                    return '"<span class=sf-dump-str>' + this.esc(str) + '</span>"';
+                }
+                case 'h':
+                    if (node.ht === 1 || node.ht === 2) return '[…]';
+                    if (node.ht === 4 && node.cls) return this.esc(node.cls) + ' {…}';
+                    return '{…}';
+                default:
+                    return '…';
+            }
+        }
+
+        childrenToHtml(children, cut, depth, ht) {
+            // Compute default key type once for all children of this hash
+            const defaultKt = ht === 2 ? 'i' : ht === 5 ? 'meta' : ht === 4 ? 'pub' : undefined;
             let html = '';
+
             for (let i = 0; i < children.length; i++) {
                 const entry = children[i];
-                html += '\n' + childIndent;
-
-                // Infer missing kt from parent hash type
-                let kt = entry.kt;
-                if (kt === undefined) {
-                    if (entry.k !== undefined || ht === 2) {
-                        if (ht === 2) kt = 'i';               // HASH_INDEXED
-                        else if (ht === 5) kt = 'meta';        // HASH_RESOURCE
-                        else if (ht === 4) kt = 'pub';         // HASH_OBJECT default
-                        else kt = (typeof entry.k === 'number') ? 'i' : 'k';  // HASH_ASSOC
-                    }
-                }
-
-                // Infer missing k from loop index (HASH_INDEXED)
+                const kt = entry.kt ?? ((entry.k !== undefined || ht === 2) ? (defaultKt ?? ((typeof entry.k === 'number') ? 'i' : 'k')) : undefined);
                 const k = (entry.k !== undefined) ? entry.k : i;
 
+                if (i > 0) html += '\n';
                 if (kt !== undefined) {
                     html += this.keyToHtml(kt, k, entry);
                 }
                 if (entry.ref) {
                     html += '<span class=sf-dump-ref>&amp;' + this.esc(String(entry.ref)) + '</span> ';
                 }
-                html += this.nodeToHtml(entry.n, depth + 1, childIndent);
+                html += this.nodeToHtml(entry.n, depth + 1);
             }
             if (cut > 0) {
-                html += '\n' + childIndent + '…' + cut;
+                html += '\n…' + cut;
             }
-            html += '\n' + indent;
             return html;
         }
 
         keyToHtml(kt, key, entry) {
             const k = this.esc(String(key));
 
+            // Compact format: single prefix field for object/resource visibility
+            if (entry.p !== undefined) {
+                switch (entry.p) {
+                    case '+':
+                        return '+"<span class=sf-dump-public title="Runtime added dynamic property">' + k + '</span>": ';
+                    case '~':
+                        return '<span class=sf-dump-meta>' + k + '</span>: ';
+                    case '*':
+                        return '#<span class=sf-dump-protected title="Protected property">' + k + '</span>: ';
+                    case '':
+                        return '-<span class=sf-dump-private title="Private property">' + k + '</span>: ';
+                    default:
+                        return '-<span class=sf-dump-private title="Private property declared in ' + this.esc(entry.p) + '">' + k + '</span>: ';
+                }
+            }
+
+            // Legacy format (deprecated: kt/kc/dyn fields)
             switch (kt) {
                 case 'i':
                     return '<span class=sf-dump-index>' + k + '</span> => ';
@@ -248,19 +381,32 @@
         const savedDepth = renderer.expandedDepth;
         renderer.expandedDepth = data.expandedDepth;
 
-        samp.innerHTML = renderer.childrenToHtml(data.children, data.cut, data.depth, data.childIndent, data.indent, data.ht);
+        if (data.plain !== undefined) {
+            samp.innerHTML = renderer.plainChildrenToHtml(data.plain, data.isArr, data.keys, data.depth);
+        } else {
+            samp.innerHTML = renderer.childrenToHtml(data.children, data.cut, data.depth, data.ht);
+        }
 
         renderer.expandedDepth = savedDepth;
     }
 
+    function togglePreview(samp, expanding) {
+        const preview = samp.previousElementSibling;
+        const close = samp.nextElementSibling;
+        if (preview) preview.classList.toggle('sf-dump-hidden', expanding);
+        if (close) close.classList.toggle('sf-dump-hidden', !expanding);
+    }
+
     document.addEventListener('click', function (e) {
-        const toggle = e.target.closest('a.sf-dump-toggle');
+        // Clicking the toggle or the preview triggers expand/collapse
+        const toggle = e.target.closest('a.sf-dump-toggle') || e.target.closest('.sf-dump-preview')?.previousElementSibling;
         if (!toggle) return;
 
         const pre = toggle.closest('pre.sf-dump');
         if (!pre || pre.id) return; // has id → belongs to Sfdump, skip
 
-        const samp = toggle.nextElementSibling;
+        // Structure: toggle > preview > samp > close
+        const samp = toggle.nextElementSibling?.nextElementSibling;
         if (!samp || samp.tagName !== 'SAMP') return;
 
         e.preventDefault();
@@ -280,15 +426,17 @@
                 // Then expand all compact children
                 samp.querySelectorAll('samp.sf-dump-compact').forEach(function (s) {
                     s.classList.replace('sf-dump-compact', 'sf-dump-expanded');
-                    const arrow = s.previousElementSibling && s.previousElementSibling.lastElementChild;
-                    if (arrow) arrow.textContent = '▼';
+                    const toggleEl = s.previousElementSibling && s.previousElementSibling.previousElementSibling;
+                    if (toggleEl && toggleEl.classList.contains('sf-dump-toggle')) toggleEl.lastElementChild.textContent = '▼';
+                    togglePreview(s, true);
                 });
             } else {
                 // Collapse all expanded children
                 samp.querySelectorAll('samp.sf-dump-expanded').forEach(function (s) {
                     s.classList.replace('sf-dump-expanded', 'sf-dump-compact');
-                    const arrow = s.previousElementSibling && s.previousElementSibling.lastElementChild;
-                    if (arrow) arrow.textContent = '▶';
+                    const toggleEl = s.previousElementSibling && s.previousElementSibling.previousElementSibling;
+                    if (toggleEl && toggleEl.classList.contains('sf-dump-toggle')) toggleEl.lastElementChild.textContent = '▶';
+                    togglePreview(s, false);
                 });
             }
         }
@@ -297,6 +445,7 @@
         samp.classList.toggle('sf-dump-compact', !isCompact);
         samp.classList.toggle('sf-dump-expanded', isCompact);
         toggle.lastElementChild.textContent = isCompact ? '▼' : '▶';
+        togglePreview(samp, isCompact);
     });
 
     // ------------------------------------------------------------------

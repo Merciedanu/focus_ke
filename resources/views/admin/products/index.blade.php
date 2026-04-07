@@ -1,288 +1,168 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
-@section('title', 'Manage Products')
+@section('title', 'Shop - FOCUS Kenya')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Products</h3>
-                    <div class="card-tools">
-                        <a href="{{ route('admin.products.create') }}" class="btn btn-primary btn-sm">
-                            <i class="fas fa-plus"></i> Add New Product
-                        </a>
-                    </div>
+<div class="bg-gray-50 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Our Products</h1>
+            <p class="text-gray-600 mt-2">Discover quality Christian literature and branded merchandise</p>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="bg-white rounded-lg shadow-sm p-4 mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('products.index') }}"
+                        class="px-4 py-2 rounded-full text-sm font-medium transition
+                       {{ !request()->has('source') ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                        All Products
+                    </a>
+                    <a href="{{ route('products.index', ['source' => 'tatua']) }}"
+                        class="px-4 py-2 rounded-full text-sm font-medium transition
+                       {{ request('source') == 'tatua' ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                        <i class="fas fa-tshirt mr-1"></i> TATUA
+                    </a>
+                    <a href="{{ route('products.index', ['source' => 'bookstalls']) }}"
+                        class="px-4 py-2 rounded-full text-sm font-medium transition
+                       {{ request('source') == 'bookstalls' ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                        <i class="fas fa-book mr-1"></i> Bookstalls
+                    </a>
                 </div>
 
-                <div class="card-body">
-                    @if(session('success'))
-                    <div class="alert alert-success alert-dismissible">
-                        <button type="button" class="close" data-dismiss="alert">&times;</button>
-                        {{ session('success') }}
-                    </div>
-                    @endif
-
-                    @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible">
-                        <button type="button" class="close" data-dismiss="alert">&times;</button>
-                        {{ session('error') }}
-                    </div>
-                    @endif
-
-                    <!-- Filters -->
-                    <div class="row mb-3">
-                        <div class="col-md-3">
-                            <select id="source-filter" class="form-control">
-                                <option value="">All Sources</option>
-                                <option value="tatua" {{ request('source') == 'tatua' ? 'selected' : '' }}>TATUA</option>
-                                <option value="bookstalls" {{ request('source') == 'bookstalls' ? 'selected' : '' }}>Bookstalls</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select id="status-filter" class="form-control">
-                                <option value="">All Status</option>
-                                <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
-                                <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
-                                <option value="low_stock" {{ request('status') == 'low_stock' ? 'selected' : '' }}>Low Stock</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select id="sort-filter" class="form-control">
-                                <option value="latest" {{ request('sort') == 'latest' ? 'selected' : '' }}>Latest First</option>
-                                <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Oldest First</option>
-                                <option value="name_asc" {{ request('sort') == 'name_asc' ? 'selected' : '' }}>Name A-Z</option>
-                                <option value="name_desc" {{ request('sort') == 'name_desc' ? 'selected' : '' }}>Name Z-A</option>
-                                <option value="stock_low" {{ request('sort') == 'stock_low' ? 'selected' : '' }}>Stock: Low to High</option>
-                                <option value="stock_high" {{ request('sort') == 'stock_high' ? 'selected' : '' }}>Stock: High to Low</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <input type="text" id="search-input" class="form-control" placeholder="Search products..." value="{{ request('search') }}">
-                        </div>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-striped table-hover">
-                            <thead>
-                                <tr>
-                                    <th width="50"><input type="checkbox" id="select-all"></th>
-                                    <th width="80">Image</th>
-                                    <th>SKU</th>
-                                    <th>Name</th>
-                                    <th>Source</th>
-                                    <th>Student Price</th>
-                                    <th>Associate Price</th>
-                                    <th>Stock</th>
-                                    <th>Status</th>
-                                    <th width="150">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($products as $product)
-                                <tr>
-                                    <td class="text-center">
-                                        <input type="checkbox" class="product-checkbox" value="{{ $product->id }}">
-                                    </td>
-                                    <td class="text-center">
-                                        @if($product->image)
-                                        <img src="{{ Storage::url($product->image) }}" alt="{{ $product->name }}"
-                                            style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
-                                        @else
-                                        <div class="bg-secondary text-white text-center" style="width: 50px; height: 50px; line-height: 50px; border-radius: 5px;">
-                                            No img
-                                        </div>
-                                        @endif
-                                    </td>
-                                    <td><code>{{ $product->sku }}</code></td>
-                                    <td>
-                                        <strong>{{ $product->name }}</strong>
-                                        @if($product->description)
-                                        <br><small class="text-muted">{{ Str::limit($product->description, 50) }}</small>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <span class="badge {{ $product->source === 'tatua' ? 'badge-primary' : 'badge-success' }}">
-                                            {{ ucfirst($product->source) }}
-                                        </span>
-                                    </td>
-                                    <td>KSh {{ number_format($product->getPrice('student'), 2) }}</td>
-                                    <td>KSh {{ number_format($product->getPrice('associate'), 2) }}</td>
-                                    <td>
-                                        @php $stock = $product->stock ? $product->stock->quantity : 0; @endphp
-                                        <span class="badge {{ $stock <= $product->low_stock_threshold ? 'badge-warning' : 'badge-info' }}">
-                                            {{ $stock }}
-                                        </span>
-                                        @if($stock <= $product->low_stock_threshold)
-                                            <i class="fas fa-exclamation-triangle text-warning" title="Low Stock"></i>
-                                            @endif
-                                            <br>
-                                            <small class="text-muted">Threshold: {{ $product->low_stock_threshold }}</small>
-                                    </td>
-                                    <td>
-                                        @if($product->is_active)
-                                        <span class="badge badge-success">Active</span>
-                                        @else
-                                        <span class="badge badge-danger">Inactive</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm">
-                                            <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-info" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <a href="{{ route('admin.products.stock', $product) }}" class="btn btn-warning" title="Manage Stock">
-                                                <i class="fas fa-boxes"></i>
-                                            </a>
-                                            <button type="button" class="btn btn-secondary" onclick="toggleStatus('{{ $product->id }}')" title="{{ $product->is_active ? 'Deactivate' : 'Activate' }}">
-                                                <i class="fas {{ $product->is_active ? 'fa-ban' : 'fa-check-circle' }}"></i>
-                                            </button>
-                                            <form action="{{ route('admin.products.destroy', $product) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this product? This action cannot be undone.')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-danger" title="Delete">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="10" class="text-center py-4">
-                                        <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
-                                        <p class="mb-0">No products found.</p>
-                                        <a href="{{ route('admin.products.create') }}" class="btn btn-primary btn-sm mt-2">
-                                            <i class="fas fa-plus"></i> Add Your First Product
-                                        </a>
-                                    </td>
-                                </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="row mt-3">
-                        <div class="col-md-6">
-                            <button id="bulk-delete" class="btn btn-danger btn-sm" disabled>
-                                <i class="fas fa-trash"></i> Delete Selected
-                            </button>
-                        </div>
-                        <div class="col-md-6 text-right">
-                            {{ $products->links() }}
-                        </div>
-                    </div>
+                <div class="flex items-center gap-3">
+                    <label class="text-sm text-gray-600">Sort by:</label>
+                    <select id="sort" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <option value="newest" {{ request('sort') == 'newest' ? 'selected' : '' }}>Newest First</option>
+                        <option value="price_low" {{ request('sort') == 'price_low' ? 'selected' : '' }}>Price: Low to High</option>
+                        <option value="price_high" {{ request('sort') == 'price_high' ? 'selected' : '' }}>Price: High to Low</option>
+                        <option value="name_asc" {{ request('sort') == 'name_asc' ? 'selected' : '' }}>Name: A to Z</option>
+                        <option value="name_desc" {{ request('sort') == 'name_desc' ? 'selected' : '' }}>Name: Z to A</option>
+                    </select>
                 </div>
             </div>
         </div>
+
+        <!-- Products Grid -->
+        @if($products->count() > 0)
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            @foreach($products as $product)
+            <div class="group bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+                <!-- Product Image -->
+                <div class="aspect-square w-full overflow-hidden bg-gray-100 relative">
+                    @if($product->image)
+                    <img src="{{ Storage::url($product->image) }}"
+                        alt="{{ $product->name }}"
+                        class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    @else
+                    <div class="h-full w-full flex items-center justify-center">
+                        <i class="fas fa-image text-5xl text-gray-300"></i>
+                    </div>
+                    @endif
+
+                    <!-- Source Badge -->
+                    <div class="absolute top-3 left-3">
+                        <span class="px-2 py-1 text-xs font-semibold rounded-full 
+                            {{ $product->source === 'tatua' ? 'bg-primary-600' : 'bg-accent-500' }} text-white">
+                            {{ $product->source === 'tatua' ? 'TATUA' : 'Bookstalls' }}
+                        </span>
+                    </div>
+
+                    <!-- Stock Badge -->
+                    @if($product->stock && $product->stock->quantity <= $product->low_stock_threshold && $product->stock->quantity > 0)
+                        <div class="absolute top-3 right-3">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-500 text-white animate-pulse">
+                                Low Stock
+                            </span>
+                        </div>
+                        @elseif($product->stock && $product->stock->quantity == 0)
+                        <div class="absolute top-3 right-3">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-500 text-white">
+                                Out of Stock
+                            </span>
+                        </div>
+                        @endif
+                </div>
+
+                <!-- Product Info -->
+                <div class="p-4">
+                    <h3 class="font-semibold text-gray-900 mb-1 line-clamp-2">
+                        <a href="{{ route('products.show', $product->id) }}" class="hover:text-primary-600 transition">
+                            {{ $product->name }}
+                        </a>
+                    </h3>
+
+                    @if($product->category)
+                    <p class="text-xs text-gray-500 mb-2">{{ $product->category->name }}</p>
+                    @endif
+
+                    @php
+                    $userType = auth()->check() ? auth()->user()->user_type : 'student';
+                    $price = $product->getPrice($userType);
+                    @endphp
+
+                    <div class="flex justify-between items-center mt-2">
+                        <div>
+                            <p class="text-xl font-bold text-primary-600">KSh {{ number_format($price, 2) }}</p>
+                            @if(auth()->check() && auth()->user()->user_type == 'student')
+                            <p class="text-xs text-green-600">
+                                <i class="fas fa-graduation-cap"></i> Student Price
+                            </p>
+                            @endif
+                        </div>
+
+                        @auth
+                        @if(in_array(auth()->user()->user_type, ['student', 'associate']) && $product->stock && $product->stock->quantity > 0)
+                        <form action="{{ route(auth()->user()->user_type . '.cart.add') }}" method="POST" class="inline">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $product->id }}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="bg-accent-500 hover:bg-accent-600 text-white px-3 py-2 rounded-lg transition text-sm">
+                                <i class="fas fa-cart-plus"></i>
+                                <span class="hidden sm:inline ml-1">Add</span>
+                            </button>
+                        </form>
+                        @elseif($product->stock && $product->stock->quantity == 0)
+                        <button disabled class="bg-gray-300 text-gray-500 px-3 py-2 rounded-lg text-sm cursor-not-allowed">
+                            <i class="fas fa-times-circle"></i> Out of Stock
+                        </button>
+                        @endif
+                        @else
+                        <a href="{{ route('login') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-lg transition text-sm">
+                            <i class="fas fa-lock"></i> Login
+                        </a>
+                        @endauth
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-8">
+            {{ $products->links() }}
+        </div>
+
+        @else
+        <!-- No Products -->
+        <div class="bg-white rounded-xl shadow-sm p-12 text-center">
+            <i class="fas fa-box-open text-6xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-700 mb-2">No Products Found</h3>
+            <p class="text-gray-500">Check back later for new arrivals!</p>
+        </div>
+        @endif
+
     </div>
 </div>
 
-@push('scripts')
 <script>
-    // Filter functionality
-    document.getElementById('source-filter').addEventListener('change', function() {
-        updateUrl();
+    document.getElementById('sort')?.addEventListener('change', function() {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', this.value);
+        window.location.href = url.toString();
     });
-
-    document.getElementById('status-filter').addEventListener('change', function() {
-        updateUrl();
-    });
-
-    document.getElementById('sort-filter').addEventListener('change', function() {
-        updateUrl();
-    });
-
-    let searchTimeout;
-    document.getElementById('search-input').addEventListener('keyup', function() {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => {
-            updateUrl();
-        }, 500);
-    });
-
-    function updateUrl() {
-        const params = new URLSearchParams();
-
-        const source = document.getElementById('source-filter').value;
-        if (source) params.set('source', source);
-
-        const status = document.getElementById('status-filter').value;
-        if (status) params.set('status', status);
-
-        const sort = document.getElementById('sort-filter').value;
-        if (sort) params.set('sort', sort);
-
-        const search = document.getElementById('search-input').value;
-        if (search) params.set('search', search);
-
-        window.location.href = window.location.pathname + '?' + params.toString();
-    }
-
-    // Bulk delete functionality
-    const selectAll = document.getElementById('select-all');
-    const checkboxes = document.querySelectorAll('.product-checkbox');
-    const bulkDeleteBtn = document.getElementById('bulk-delete');
-
-    selectAll.addEventListener('change', function() {
-        checkboxes.forEach(checkbox => {
-            checkbox.checked = selectAll.checked;
-        });
-        updateBulkDeleteButton();
-    });
-
-    checkboxes.forEach(checkbox => {
-        checkbox.addEventListener('change', updateBulkDeleteButton);
-    });
-
-    function updateBulkDeleteButton() {
-        const checkedCount = document.querySelectorAll('.product-checkbox:checked').length;
-        bulkDeleteBtn.disabled = checkedCount === 0;
-        bulkDeleteBtn.textContent = `Delete Selected (${checkedCount})`;
-    }
-
-    bulkDeleteBtn.addEventListener('click', function() {
-        const selected = Array.from(document.querySelectorAll('.product-checkbox:checked')).map(cb => cb.value);
-
-        if (selected.length === 0) return;
-
-        if (confirm(`Are you sure you want to delete ${selected.length} product(s)? This action cannot be undone.`)) {
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = '{{ route("admin.products.bulk-delete") }}';
-
-            const csrf = document.createElement('input');
-            csrf.type = 'hidden';
-            csrf.name = '_token';
-            csrf.value = '{{ csrf_token() }}';
-            form.appendChild(csrf);
-
-            const products = document.createElement('input');
-            products.type = 'hidden';
-            products.name = 'products';
-            products.value = JSON.stringify(selected);
-            form.appendChild(products);
-
-            document.body.appendChild(form);
-            form.submit();
-        }
-    });
-
-    function toggleStatus(productId) {
-        fetch(`/admin/products/${productId}/toggle-status`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Content-Type': 'application/json',
-                }
-            }).then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload();
-                }
-            });
-    }
 </script>
-@endpush
 @endsection

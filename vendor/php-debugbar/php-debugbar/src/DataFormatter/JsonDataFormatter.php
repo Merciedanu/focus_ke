@@ -18,7 +18,7 @@ use Symfony\Component\VarDumper\Dumper\DataDumperInterface;
 class JsonDataFormatter extends DataFormatter implements AssetProvider
 {
     protected static array $defaultDumperOptions = [
-        'expanded_depth' => 1,
+        'expanded_depth' => 0,
     ];
 
     protected ?array $dumperOptions = null;
@@ -33,14 +33,27 @@ class JsonDataFormatter extends DataFormatter implements AssetProvider
      */
     public function formatVar(mixed $data, bool $deep = true): mixed
     {
+        if (is_string($data)) {
+            $maxLength = $this->getClonerOptions()['max_string'] ?? 10000;
+            if (strlen($data) <= $maxLength) {
+                return $data;
+            }
+            return substr($data, 0, $maxLength) . '[truncated ' . (strlen($data) - $maxLength) . ' chars]';
+        }
+
         if ($this->isSimpleValue($data)) {
+            return $data;
+        }
+
+        $maxItems = $this->getClonerOptions()['max_items'] ?? 1000;
+        if ($deep && is_array($data) && $this->isSimpleArray($data, $maxItems)) {
             return $data;
         }
 
         $dumper = $this->getDumper();
         if ($dumper instanceof DebugBarJsonDumper) {
             $result = $dumper->dumpAsArray($this->cloneVar($data, $deep));
-            $result['_sd'] = $this->getDumperOptions()['expanded_depth'] ?? 1;
+            $result['_sd'] = $this->getDumperOptions()['expanded_depth'] ?? 0;
             return $result;
         }
 
@@ -61,6 +74,28 @@ class JsonDataFormatter extends DataFormatter implements AssetProvider
 
         return $cloner->cloneVar($data)->withMaxDepth($maxDepth);
     }
+
+    /**
+     * Check if an array contains only simple values (scalars/strings)
+     * and can be passed through as plain JSON without the dump node structure.
+     */
+    private function isSimpleArray(array $data, int &$budget = 1000): bool
+    {
+        foreach ($data as $v) {
+            if (--$budget < 0) {
+                return false;
+            }
+            if (is_array($v)) {
+                if (!$this->isSimpleArray($v, $budget)) {
+                    return false;
+                }
+            } elseif (!$this->isSimpleValue($v)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * Check if a value can be represented as plain JSON without the Symfony dump structure.
      * Only scalars, null, and short strings qualify — arrays always go through the dumper

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ProductPrice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class ProductController extends Controller
 {
@@ -26,9 +28,13 @@ class ProductController extends Controller
         }
 
         // Search
-        if ($request->has('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%')
-                ->orWhere('sku', 'like', '%' . $request->search . '%');
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('sku', 'like', '%' . $search . '%')
+                    ->orWhere('description', 'like', '%' . $search . '%');
+            });
         }
 
         // Sort
@@ -66,30 +72,47 @@ class ProductController extends Controller
 
         $products = $query->paginate(12);
 
-        // Get categories for filter
-        $categories = ProductCategory::where('is_active', true)
-            ->withCount('products')
-            ->get();
+        // Get categories for filter - with error handling for missing column
+        $categories = collect();
+        try {
+            // Check if is_active column exists
+            if (Schema::hasColumn('product_categories', 'is_active')) {
+                $categories = ProductCategory::where('is_active', true)
+                    ->withCount('products')
+                    ->get();
+            } else {
+                // Fallback if column doesn't exist
+                $categories = ProductCategory::withCount('products')->get();
+            }
+        } catch (\Exception $e) {
+            // If table doesn't exist or other error, return empty collection
+            $categories = collect();
+        }
 
         return view('products.index', compact('products', 'categories'));
     }
 
     public function show($id)
     {
-        $product = Product::with(['category', 'stock', 'prices' => function ($q) {
-            $q->where('is_current', true);
-        }])->findOrFail($id);
-
-        // Get related products from same source
-        $relatedProducts = Product::where('source', $product->source)
-            ->where('id', '!=', $product->id)
-            ->where('is_active', true)
-            ->with(['stock', 'prices' => function ($q) {
+        try {
+            $product = Product::with(['category', 'stock', 'prices' => function ($q) {
                 $q->where('is_current', true);
-            }])
-            ->limit(4)
-            ->get();
+            }])->findOrFail($id);
 
-        return view('products.show', compact('product', 'relatedProducts'));
+            // Get related products from same source
+            $relatedProducts = Product::where('source', $product->source)
+                ->where('id', '!=', $product->id)
+                ->where('is_active', true)
+                ->with(['stock', 'prices' => function ($q) {
+                    $q->where('is_current', true);
+                }])
+                ->limit(4)
+                ->get();
+
+            return view('products.show', compact('product', 'relatedProducts'));
+        } catch (\Exception $e) {
+            return redirect()->route('products.index')
+                ->with('error', 'Product not found.');
+        }
     }
 }

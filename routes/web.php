@@ -9,6 +9,8 @@ use App\Http\Controllers\Auth\AssociateRegisterController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Student\DashboardController;
+use App\Http\Controllers\Student\CartController;
 
 // ==================== PUBLIC ROUTES ====================
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -37,23 +39,37 @@ Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name(
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+
     // Student Routes
-    Route::middleware(['student'])->prefix('student')->name('student.')->group(function () {
-        Route::get('/dashboard', [App\Http\Controllers\Student\DashboardController::class, 'index'])->name('dashboard');
+    Route::middleware(['auth', 'student'])->prefix('student')->name('student.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/orders', [DashboardController::class, 'orders'])->name('orders');
+        Route::get('/orders/{id}', [DashboardController::class, 'orderDetails'])->name('orders.show');
+        Route::get('/profile', [DashboardController::class, 'profile'])->name('profile');
+        Route::put('/profile', [DashboardController::class, 'updateProfile'])->name('profile.update');
+        Route::get('/checkout', [DashboardController::class, 'checkout'])->name('checkout');
+        Route::post('/checkout', [DashboardController::class, 'processCheckout'])->name('checkout.process');
+        Route::post('/payments/{orderId}', [DashboardController::class, 'makePayment'])->name('payments.make');
+
+        // Cart Routes
+        Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
+        Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+        Route::put('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
+        Route::delete('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
     });
 
     // Associate Routes
-    Route::middleware(['associate'])->prefix('associate')->name('associate.')->group(function () {
+    Route::middleware(['auth', 'associate'])->prefix('associate')->name('associate.')->group(function () {
         Route::get('/dashboard', [App\Http\Controllers\Associate\DashboardController::class, 'index'])->name('dashboard');
     });
 
     // STEM Routes
-    Route::middleware(['stem'])->prefix('stem')->name('stem.')->group(function () {
+    Route::middleware(['auth', 'stem'])->prefix('stem')->name('stem.')->group(function () {
         Route::get('/dashboard', [App\Http\Controllers\Stem\DashboardController::class, 'index'])->name('dashboard');
     });
 
     // CMF Routes
-    Route::middleware(['cmf'])->prefix('cmf')->name('cmf.')->group(function () {
+    Route::middleware(['auth', 'cmf'])->prefix('cmf')->name('cmf.')->group(function () {
         Route::get('/dashboard', [App\Http\Controllers\Cmf\DashboardController::class, 'index'])->name('dashboard');
     });
 

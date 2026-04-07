@@ -123,4 +123,11 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+
+    'aliases' => [
+        // ... existing aliases ...
+        'Helpers' => App\Helpers\Helpers::class,
+    ],
+
+
 ];
