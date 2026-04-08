@@ -5,20 +5,19 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Symfony\Component\HttpFoundation\Response;
 
 class StudentMiddleware
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next)
     {
-        if (Auth::check() && Auth::user()->user_type === 'student') {
-            return $next($request);
+        if (!Auth::check()) {
+            return redirect('/login');
         }
 
-        if (Auth::check()) {
-            return redirect('/dashboard')->with('error', 'Access denied. Student access required.');
+        if (Auth::user()->user_type !== 'student') {
+            abort(403, 'Unauthorized access. Student only area.');
         }
 
-        return redirect('/login')->with('error', 'Please login to continue.');
+        return $next($request);
     }
 }

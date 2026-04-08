@@ -5,179 +5,415 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
-    <title><?php echo $__env->yieldContent('title', 'FOCUS Kenya'); ?> - Christian Literature & Merchandise</title>
+    <title><?php echo $__env->yieldContent('title', 'FOCUS Kenya'); ?></title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    <!-- Custom Theme Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#1e3a8a',
-                            100: '#1e40af',
-                            200: '#1e3a8a',
-                            300: '#1e3a8a',
-                            400: '#1e3a8a',
-                            500: '#0f172a', // Dark Blue
-                            600: '#0a0f1f',
-                            700: '#05070f',
-                            800: '#03050a',
-                            900: '#010105',
-                        },
-                        accent: {
-                            50: '#fff7ed',
-                            100: '#ffedd5',
-                            200: '#fed7aa',
-                            300: '#fdba74',
-                            400: '#fb923c',
-                            500: '#f97316', // Orange
-                            600: '#ea580c',
-                            700: '#c2410c',
-                            800: '#9a3412',
-                            900: '#7c2d12',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 
     <style>
-        .gradient-bg {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        .hover-scale {
-            transition: transform 0.3s ease;
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
         }
 
-        .hover-scale:hover {
-            transform: translateY(-5px);
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
         }
 
-        .cart-badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: #f97316;
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ea580c, #f97316);
+        }
+
+        /* Glass Morphism */
+        .glass {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Typography */
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Nav Item Styles */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: #9ca3af;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 0.875rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(249, 115, 22, 0.1);
             color: white;
-            border-radius: 50%;
-            padding: 2px 6px;
-            font-size: 10px;
-            font-weight: bold;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(251, 146, 60, 0.1));
+            color: #f97316;
+            border-left: 3px solid #f97316;
+        }
+
+        .nav-item i {
+            width: 20px;
+            font-size: 1rem;
         }
     </style>
 </head>
 
-<body class="bg-gray-50">
-    <!-- Navigation -->
-    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <a href="/" class="flex items-center space-x-2">
-                        <i class="fas fa-cross text-accent-500 text-2xl"></i>
-                        <span class="font-bold text-xl">FOCUS Kenya</span>
-                    </a>
-                    <div class="hidden md:flex ml-10 space-x-8">
-                        <a href="/" class="hover:text-accent-400 transition px-3 py-2 text-sm font-medium">Home</a>
-                        <a href="/products" class="hover:text-accent-400 transition px-3 py-2 text-sm font-medium">Shop</a>
-                        <a href="/products?source=tatua" class="hover:text-accent-400 transition px-3 py-2 text-sm font-medium">TATUA</a>
-                        <a href="/products?source=bookstalls" class="hover:text-accent-400 transition px-3 py-2 text-sm font-medium">Bookstalls</a>
-                    </div>
-                </div>
-
-                <div class="flex items-center space-x-4">
-                    <?php if(auth()->guard()->check()): ?>
-                    <a href="<?php echo e(route(auth()->user()->user_type . '.dashboard')); ?>" class="hover:text-accent-400 transition">
-                        <i class="fas fa-tachometer-alt"></i>
-                        <span class="ml-1 hidden md:inline">Dashboard</span>
-                    </a>
-                    <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="flex items-center space-x-2 hover:text-accent-400 transition">
-                            <i class="fas fa-user-circle text-2xl"></i>
-                            <span class="hidden md:inline"><?php echo e(auth()->user()->first_name); ?></span>
-                            <i class="fas fa-chevron-down text-xs"></i>
-                        </button>
-                        <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
-                            <a href="/profile" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                <i class="fas fa-user mr-2"></i> Profile
-                            </a>
-                            <form method="POST" action="/logout">
-                                <?php echo csrf_field(); ?>
-                                <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
-                                </button>
-                            </form>
+<body>
+    <!-- Main Layout with Sidebar -->
+    <div class="flex">
+        <!-- Sidebar -->
+        <?php if(auth()->guard()->check()): ?>
+        <?php
+        $user = auth()->user();
+        $userType = $user->user_type;
+        ?>
+        <div class="fixed left-0 top-0 h-full w-64 bg-[#0f172a] border-r border-orange-500/20 z-30 overflow-y-auto">
+            <div class="flex flex-col h-full">
+                <!-- Logo Section -->
+                <div class="p-6 border-b border-orange-500/20">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-cross text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-white font-bold text-lg">FOCUS Kenya</h2>
+                            <p class="text-xs text-gray-400 capitalize"><?php echo e(str_replace('_', ' ', $userType)); ?></p>
                         </div>
                     </div>
-                    <?php else: ?>
-                    <a href="/login" class="bg-accent-500 hover:bg-accent-600 text-white px-4 py-2 rounded-md transition text-sm font-medium">
-                        <i class="fas fa-sign-in-alt mr-2"></i>Login
-                    </a>
-                    <a href="/register/student" class="border border-white hover:bg-white hover:text-primary-600 px-4 py-2 rounded-md transition text-sm font-medium">
-                        <i class="fas fa-user-plus mr-2"></i>Register
-                    </a>
-                    <?php endif; ?>
                 </div>
-            </div>
-        </div>
-    </nav>
 
-    <!-- Main Content -->
-    <main>
-        <?php echo $__env->yieldContent('content'); ?>
-    </main>
-
-    <!-- Footer -->
-    <footer class="gradient-bg text-white mt-16">
-        <div class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">FOCUS Kenya</h3>
-                    <p class="text-sm text-gray-300">Equipping students and associates with quality Christian literature and merchandise.</p>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="/products" class="text-gray-300 hover:text-accent-400 transition">Shop Now</a></li>
-                        <li><a href="/products?source=tatua" class="text-gray-300 hover:text-accent-400 transition">TATUA Merchandise</a></li>
-                        <li><a href="/products?source=bookstalls" class="text-gray-300 hover:text-accent-400 transition">Bookstalls</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Support</h3>
-                    <ul class="space-y-2 text-sm">
-                        <li><i class="fas fa-phone mr-2 text-accent-500"></i> +254 700 000 000</li>
-                        <li><i class="fas fa-envelope mr-2 text-accent-500"></i> info@focuskenya.org</li>
-                        <li><i class="fas fa-map-marker-alt mr-2 text-accent-500"></i> Nairobi, Kenya</li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-lg font-semibold mb-4">Follow Us</h3>
-                    <div class="flex space-x-4">
-                        <a href="#" class="text-gray-300 hover:text-accent-400 transition text-xl"><i class="fab fa-facebook"></i></a>
-                        <a href="#" class="text-gray-300 hover:text-accent-400 transition text-xl"><i class="fab fa-twitter"></i></a>
-                        <a href="#" class="text-gray-300 hover:text-accent-400 transition text-xl"><i class="fab fa-instagram"></i></a>
-                        <a href="#" class="text-gray-300 hover:text-accent-400 transition text-xl"><i class="fab fa-youtube"></i></a>
+                <!-- User Info -->
+                <div class="p-4 border-b border-orange-500/20">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center">
+                            <?php if($user->profile_picture): ?>
+                            <img src="<?php echo e(asset($user->profile_picture)); ?>" class="w-full h-full rounded-full object-cover">
+                            <?php else: ?>
+                            <i class="fas fa-user text-gray-400 text-lg"></i>
+                            <?php endif; ?>
+                        </div>
+                        <div>
+                            <p class="text-white text-sm font-semibold"><?php echo e($user->first_name); ?> <?php echo e($user->last_name); ?></p>
+                            <p class="text-xs text-gray-400"><?php echo e($user->email); ?></p>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-sm text-gray-400">
-                <p>&copy; <?php echo e(date('Y')); ?> FOCUS Kenya. All rights reserved.</p>
+
+                <!-- Navigation Menu -->
+                <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                    <?php switch($userType):
+                    case ('student'): ?>
+                    <a href="<?php echo e(route('student.dashboard')); ?>" class="nav-item <?php echo e(request()->routeIs('student.dashboard') ? 'active' : ''); ?>">
+                        <i class="fas fa-chart-line w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="<?php echo e(route('products.index')); ?>" class="nav-item <?php echo e(request()->routeIs('products.*') ? 'active' : ''); ?>">
+                        <i class="fas fa-store w-5"></i>
+                        <span>Products</span>
+                    </a>
+                    <a href="<?php echo e(route('student.cart')); ?>" class="nav-item <?php echo e(request()->routeIs('student.cart') ? 'active' : ''); ?>">
+                        <i class="fas fa-shopping-cart w-5"></i>
+                        <span>Cart</span>
+                        <span id="cartBadge" class="ml-auto bg-orange-500 text-white text-xs rounded-full px-2 py-0.5">0</span>
+                    </a>
+                    <a href="<?php echo e(route('student.orders')); ?>" class="nav-item <?php echo e(request()->routeIs('student.orders*') ? 'active' : ''); ?>">
+                        <i class="fas fa-shopping-bag w-5"></i>
+                        <span>My Orders</span>
+                    </a>
+                    <a href="<?php echo e(route('student.profile')); ?>" class="nav-item <?php echo e(request()->routeIs('student.profile') ? 'active' : ''); ?>">
+                        <i class="fas fa-user w-5"></i>
+                        <span>Profile</span>
+                    </a>
+                    <?php break; ?>
+
+                    <?php case ('associate'): ?>
+                    <a href="<?php echo e(route('associate.dashboard')); ?>" class="nav-item <?php echo e(request()->routeIs('associate.dashboard') ? 'active' : ''); ?>">
+                        <i class="fas fa-chart-line w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="<?php echo e(route('associate.products')); ?>" class="nav-item <?php echo e(request()->routeIs('associate.products') ? 'active' : ''); ?>">
+                        <i class="fas fa-store w-5"></i>
+                        <span>Products</span>
+                    </a>
+                    <a href="<?php echo e(route('associate.cart')); ?>" class="nav-item <?php echo e(request()->routeIs('associate.cart') ? 'active' : ''); ?>">
+                        <i class="fas fa-shopping-cart w-5"></i>
+                        <span>Cart</span>
+                    </a>
+                    <a href="<?php echo e(route('associate.orders')); ?>" class="nav-item <?php echo e(request()->routeIs('associate.orders*') ? 'active' : ''); ?>">
+                        <i class="fas fa-shopping-bag w-5"></i>
+                        <span>My Orders</span>
+                    </a>
+                    <a href="<?php echo e(route('associate.profile')); ?>" class="nav-item <?php echo e(request()->routeIs('associate.profile') ? 'active' : ''); ?>">
+                        <i class="fas fa-user w-5"></i>
+                        <span>Profile</span>
+                    </a>
+                    <?php break; ?>
+
+                    <?php case ('stem'): ?>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-chalkboard-user w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-clock w-5"></i>
+                        <span>Pending Approvals</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-box-open w-5"></i>
+                        <span>Pickup List</span>
+                    </a>
+                    <?php break; ?>
+
+                    <?php case ('cmf'): ?>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-chalkboard-user w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-clock w-5"></i>
+                        <span>Pending Approvals</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-box-open w-5"></i>
+                        <span>Pickup List</span>
+                    </a>
+                    <?php break; ?>
+
+                    <?php case ('tatua_staff'): ?>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-tshirt w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-boxes w-5"></i>
+                        <span>Stock Management</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-truck w-5"></i>
+                        <span>Pickup Requests</span>
+                    </a>
+                    <?php break; ?>
+
+                    <?php case ('bookstalls_staff'): ?>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-book w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-boxes w-5"></i>
+                        <span>Stock Management</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <i class="fas fa-truck w-5"></i>
+                        <span>Pickup Requests</span>
+                    </a>
+                    <?php break; ?>
+
+                    <?php case ('admin'): ?>
+                    <?php case ('super_admin'): ?>
+                    <a href="<?php echo e(route('admin.dashboard')); ?>" class="nav-item">
+                        <i class="fas fa-chart-line w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="<?php echo e(route('admin.products.index')); ?>" class="nav-item">
+                        <i class="fas fa-boxes w-5"></i>
+                        <span>Products</span>
+                    </a>
+                    <a href="<?php echo e(route('admin.orders.index')); ?>" class="nav-item">
+                        <i class="fas fa-shopping-cart w-5"></i>
+                        <span>Orders</span>
+                    </a>
+                    <a href="<?php echo e(route('admin.users.index')); ?>" class="nav-item">
+                        <i class="fas fa-users w-5"></i>
+                        <span>Users</span>
+                    </a>
+                    <?php break; ?>
+                    <?php endswitch; ?>
+                </nav>
+
+                <!-- Footer / Logout -->
+                <div class="p-4 border-t border-orange-500/20">
+                    <form method="POST" action="<?php echo e(route('logout')); ?>">
+                        <?php echo csrf_field(); ?>
+                        <button type="submit" class="nav-item w-full text-left text-red-400 hover:bg-red-500/10">
+                            <i class="fas fa-sign-out-alt w-5"></i>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
-    </footer>
+        <?php endif; ?>
+
+        <!-- Main Content -->
+        <main class="flex-1 min-h-screen transition-all duration-300" style="margin-left: <?php echo e(auth()->check() ? '256px' : '0'); ?>">
+            <?php if(auth()->guard()->check()): ?>
+            <!-- Top Navbar for Mobile -->
+            <div class="lg:hidden fixed top-0 left-0 right-0 bg-[#0f172a]/80 backdrop-blur-md border-b border-orange-500/20 z-20">
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-cross text-white text-sm"></i>
+                        </div>
+                        <span class="text-white font-bold">FOCUS Kenya</span>
+                    </div>
+                    <button id="mobileMenuBtn" class="text-white">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Overlay -->
+            <div id="mobileMenu" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden">
+                <div class="w-64 bg-[#0f172a] h-full overflow-y-auto">
+                    <div class="p-4 border-b border-orange-500/20">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-cross text-white"></i>
+                                </div>
+                                <span class="text-white font-bold">FOCUS Kenya</span>
+                            </div>
+                            <button id="closeMenuBtn" class="text-gray-400">
+                                <i class="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="mobileNavContent"></div>
+                </div>
+            </div>
+            <?php endif; ?>
+
+            <div class="p-4 md:p-6 lg:p-8 pt-20 lg:pt-8">
+                <?php echo $__env->yieldContent('content'); ?>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        <?php if(auth()->guard()->check()): ?>
+        // Mobile menu functionality
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            });
+        }
+
+        if (closeMenuBtn) {
+            closeMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                document.body.style.overflow = '';
+            });
+        }
+
+        // Copy sidebar content to mobile
+        function copySidebarToMobile() {
+            const sidebar = document.querySelector('.fixed.left-0.top-0');
+            const mobileNav = document.getElementById('mobileNavContent');
+            if (sidebar && mobileNav) {
+                const clone = sidebar.cloneNode(true);
+                clone.classList.remove('fixed', 'left-0', 'top-0', 'w-64');
+                clone.style.position = 'relative';
+                clone.style.width = '100%';
+                mobileNav.innerHTML = '';
+                mobileNav.appendChild(clone);
+            }
+        }
+
+        setTimeout(copySidebarToMobile, 100);
+
+        // Update cart badge for student
+        <?php if(isset($userType) && $userType === 'student'): ?>
+
+        function updateCartCount(count) {
+            const badges = document.querySelectorAll('#cartBadge');
+            badges.forEach(badge => {
+                if (badge) badge.textContent = count;
+            });
+        }
+
+        fetch('<?php echo e(route("student.cart.count")); ?>')
+            .then(response => response.json())
+            .then(data => {
+                if (data.count) {
+                    updateCartCount(data.count);
+                }
+            })
+            .catch(error => console.log('Cart count error:', error));
+        <?php endif; ?>
+        <?php endif; ?>
+    </script>
 </body>
 
 </html><?php /**PATH C:\Users\MERCY\focus_ke\resources\views/layouts/app.blade.php ENDPATH**/ ?>

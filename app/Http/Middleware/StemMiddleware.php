@@ -5,20 +5,45 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Symfony\Component\HttpFoundation\Response;
 
 class StemMiddleware
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next)
     {
-        if (Auth::check() && Auth::user()->user_type === 'stem') {
+        if (!Auth::check()) {
+            return redirect('/login');
+        }
+
+        $user = Auth::user();
+
+        if ($user->user_type === 'stem') {
             return $next($request);
         }
 
-        if (Auth::check()) {
-            return redirect('/dashboard')->with('error', 'Access denied. STEM access required.');
+        if ($user->user_type === 'admin' || $user->user_type === 'super_admin') {
+            return redirect('/admin/dashboard');
         }
 
-        return redirect('/login')->with('error', 'Please login to continue.');
+        if ($user->user_type === 'student') {
+            return redirect('/student/dashboard');
+        }
+
+        if ($user->user_type === 'associate') {
+            return redirect('/associate/dashboard');
+        }
+
+        if ($user->user_type === 'cmf') {
+            return redirect('/cmf/dashboard');
+        }
+
+        if ($user->user_type === 'tatua_staff') {
+            return redirect('/tatua/dashboard');
+        }
+
+        if ($user->user_type === 'bookstalls_staff') {
+            return redirect('/bookstalls/dashboard');
+        }
+
+        return redirect('/login');
     }
 }
