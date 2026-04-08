@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminte\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -20,16 +21,17 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var array<int, string>
      */
     protected $fillable = [
-        'campus_id',
         'first_name',
         'last_name',
         'email',
         'phone_number',
         'password',
         'user_type',
+        'campus_id',
         'registration_number',
         'is_active',
-        'email_verified_at'
+        'profile_picture',
+        'email_verified_at',
     ];
 
     /**
@@ -66,6 +68,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function campus(): BelongsTo
     {
         return $this->belongsTo(Campus::class);
+    }
+
+
+    public function getProfilePictureUrlAttribute()
+    {
+        if ($this->profile_picture && Storage::disk('public')->exists($this->profile_picture)) {
+            return Storage::url($this->profile_picture);
+        }
+        return null;
     }
 
     /**

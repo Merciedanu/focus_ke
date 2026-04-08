@@ -228,7 +228,7 @@
                 </div>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}" class="mt-4">
+                <form method="POST" action="{{ route('login.attempt') }}" class="mt-4">
                     @csrf
                     <!-- Email Input -->
                     <div class="input-group stagger-item stagger-3">
