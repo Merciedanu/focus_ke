@@ -1,106 +1,216 @@
 @extends('layouts.app')
 
+@section('title', 'My Cart - Student Portal')
+
 @section('content')
-<nav class="fixed top-0 left-0 right-0 z-50 bg-slate-900/80 backdrop-blur-md border-b border-orange-500/20">
-    <div class="max-w-7xl mx-auto px-4 py-3">
-        <div class="flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center transform rotate-45">
-                    <i class="fas fa-cross text-white text-xl transform -rotate-45"></i>
-                </div>
-                <span class="text-xl font-bold text-white">FOCUS <span class="text-orange-500">Kenya</span></span>
-            </div>
-            <div class="hidden md:flex space-x-6">
-                <a href="{{ route('student.dashboard') }}" class="text-gray-300 hover:text-white">Dashboard</a>
-                <a href="{{ route('products.index') }}" class="text-gray-300 hover:text-white">Shop</a>
-                <a href="{{ route('student.cart') }}" class="text-orange-500 font-semibold">Cart</a>
-                <a href="{{ route('student.orders') }}" class="text-gray-300 hover:text-white">Orders</a>
-                <a href="{{ route('student.profile') }}" class="text-gray-300 hover:text-white">Profile</a>
-            </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button class="text-gray-300 hover:text-white">
-                    <i class="fas fa-sign-out-alt"></i>
-                </button>
-            </form>
-        </div>
+<div class="fade-in">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">Shopping Cart</h1>
+        <p class="text-gray-400">Review your items before checkout</p>
     </div>
-</nav>
 
-<div class="pt-20 pb-12">
-    <div class="max-w-6xl mx-auto px-4">
-        <h1 class="text-3xl font-bold text-white mb-8">Shopping Cart</h1>
-
-        @if(session('success'))
-        <div class="bg-green-500/20 border border-green-500 text-green-400 px-4 py-3 rounded-lg mb-4">{{ session('success') }}</div>
-        @endif
-
-        @if(count($cart) > 0)
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div class="lg:col-span-2">
-                <div class="bg-slate-800/50 rounded-xl overflow-hidden">
-                    <table class="w-full">
-                        <thead class="border-b border-gray-700">
-                            <tr class="text-left text-gray-400">
-                                <th class="p-4">Product</th>
-                                <th class="p-4">Price</th>
-                                <th class="p-4">Quantity</th>
-                                <th class="p-4">Subtotal</th>
-                                <th class="p-4"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($cart as $id => $item)
-                            <tr class="border-b border-gray-800">
-                                <td class="p-4 text-white">{{ $item['name'] }}</td>
-                                <td class="p-4 text-white">KES {{ number_format($item['price'], 2) }}</td>
-                                <td class="p-4">{{ $item['quantity'] }}</td>
-                                <td class="p-4 text-orange-500">KES {{ number_format($item['price'] * $item['quantity'], 2) }}</td>
-                                <td class="p-4">
-                                    <form action="{{ route('student.cart.remove', $id) }}" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-500 hover:text-red-400">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="lg:col-span-1">
-                <div class="bg-slate-800/50 rounded-xl p-6 sticky top-24">
-                    <h2 class="text-xl font-bold text-white mb-4">Order Summary</h2>
-                    <div class="flex justify-between mb-2">
-                        <span class="text-gray-400">Subtotal</span>
-                        <span class="text-white">KES {{ number_format($cartTotal, 2) }}</span>
-                    </div>
-                    <div class="flex justify-between mb-2">
-                        <span class="text-gray-400">Discount (10%)</span>
-                        <span class="text-green-500">- KES {{ number_format($discount, 2) }}</span>
-                    </div>
-                    <div class="border-t border-gray-700 pt-2 mt-2">
-                        <div class="flex justify-between">
-                            <span class="text-white font-bold">Total</span>
-                            <span class="text-orange-500 font-bold">KES {{ number_format($grandTotal, 2) }}</span>
+    @if(count($items) > 0)
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 space-y-4">
+            @foreach($items as $item)
+            <div class="glass-card p-4 cart-item" data-id="{{ $item['id'] }}" data-max-stock="{{ $item['stock'] }}">
+                <div class="flex gap-4">
+                    <div class="w-24 h-24 bg-gray-800 rounded-lg overflow-hidden flex-shrink-0">
+                        @if($item['image'])
+                        <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover">
+                        @else
+                        <div class="w-full h-full flex items-center justify-center">
+                            <i class="fas fa-image text-gray-600 text-3xl"></i>
                         </div>
+                        @endif
                     </div>
-                    <a href="{{ route('student.checkout') }}" class="block w-full bg-orange-500 hover:bg-orange-600 text-white text-center py-3 rounded-lg mt-4">
-                        Proceed to Checkout
-                    </a>
+
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-white font-semibold text-lg">{{ $item['name'] }}</h3>
+                                <p class="text-orange-500 font-bold mt-1">KSh {{ number_format($item['price'], 2) }}</p>
+                                <p class="text-gray-500 text-xs">Student price (10% discount applied)</p>
+                            </div>
+                            <button onclick="removeItem({{ $item['id'] }})" class="text-red-500 hover:text-red-400">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex justify-between items-center mt-4">
+                            <div class="flex items-center space-x-3">
+                                <button onclick="updateQuantity({{ $item['id'] }}, {{ $item['quantity'] - 1 }})"
+                                    class="w-8 h-8 bg-gray-700 rounded-lg hover:bg-gray-600 transition"
+                                    {{ $item['quantity'] <= 1 ? 'disabled' : '' }}>
+                                    <i class="fas fa-minus text-white text-sm"></i>
+                                </button>
+                                <span class="text-white font-semibold w-12 text-center">{{ $item['quantity'] }}</span>
+                                <button onclick="updateQuantity({{ $item['id'] }}, {{ $item['quantity'] + 1 }})"
+                                    class="w-8 h-8 bg-gray-700 rounded-lg hover:bg-gray-600 transition"
+                                    {{ $item['quantity'] >= $item['stock'] ? 'disabled' : '' }}>
+                                    <i class="fas fa-plus text-white text-sm"></i>
+                                </button>
+                            </div>
+                            <p class="text-white font-bold">KSh <span class="item-subtotal">{{ number_format($item['subtotal'], 2) }}</span></p>
+                        </div>
+
+                        @if($item['stock'] <= 5 && $item['stock']> 0)
+                            <p class="text-yellow-500 text-xs mt-2">
+                                <i class="fas fa-exclamation-triangle mr-1"></i> Only {{ $item['stock'] }} left in stock!
+                            </p>
+                            @endif
+                    </div>
                 </div>
             </div>
+            @endforeach
+
+            <button onclick="clearCart()" class="text-red-500 hover:text-red-400 text-sm">
+                <i class="fas fa-trash-alt mr-1"></i> Clear Cart
+            </button>
         </div>
-        @else
-        <div class="bg-slate-800/50 rounded-xl p-12 text-center">
-            <i class="fas fa-shopping-cart text-6xl text-gray-600 mb-4"></i>
-            <p class="text-gray-400">Your cart is empty</p>
-            <a href="{{ route('products.index') }}" class="inline-block bg-orange-500 text-white px-6 py-2 rounded-lg mt-4">Start Shopping</a>
+
+        <!-- Order Summary -->
+        <div class="lg:col-span-1">
+            <div class="glass-card p-6 sticky top-24">
+                <h2 class="text-xl font-bold text-white mb-4">Order Summary</h2>
+
+                <div class="space-y-3 border-b border-gray-700 pb-4">
+                    <div class="flex justify-between text-gray-400">
+                        <span>Subtotal ({{ count($items) }} items)</span>
+                        <span>KSh <span id="subtotal">{{ number_format($total, 2) }}</span></span>
+                    </div>
+                    <div class="flex justify-between text-gray-400">
+                        <span>Student Discount (10%)</span>
+                        <span class="text-green-500">Applied</span>
+                    </div>
+                    <div class="flex justify-between text-gray-400">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-between text-white font-bold text-xl mt-4">
+                    <span>Total</span>
+                    <span>KSh <span id="total">{{ number_format($total, 2) }}</span></span>
+                </div>
+
+                <a href="{{ route('student.checkout') }}"
+                    class="block w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white text-center py-3 rounded-lg mt-6 hover:scale-105 transition-transform">
+                    Proceed to Checkout
+                </a>
+
+                <a href="{{ route('products.index') }}" class="block w-full text-center text-orange-500 hover:text-orange-400 mt-4">
+                    Continue Shopping
+                </a>
+            </div>
         </div>
-        @endif
     </div>
+    @else
+    <div class="glass-card p-12 text-center">
+        <i class="fas fa-shopping-cart text-gray-500 text-6xl mb-4"></i>
+        <h3 class="text-xl font-bold text-white mb-2">Your cart is empty</h3>
+        <p class="text-gray-400 mb-6">Looks like you haven't added any items yet</p>
+        <a href="{{ route('products.index') }}" class="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-3 rounded-lg hover:scale-105 transition-transform inline-block">
+            Browse Products
+        </a>
+    </div>
+    @endif
 </div>
+
+<style>
+    .glass-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(249, 115, 22, 0.2);
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+        border-color: rgba(249, 115, 22, 0.5);
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+</style>
+
+<script>
+    function updateQuantity(productId, newQuantity) {
+        if (newQuantity < 1) return;
+
+        const cartItem = document.querySelector(`.cart-item[data-id="${productId}"]`);
+        const maxStock = parseInt(cartItem.dataset.maxStock);
+
+        if (newQuantity > maxStock) {
+            showToast(`Only ${maxStock} items available in stock!`, 'error');
+            return;
+        }
+
+        fetch(`/student/cart/update/${productId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    quantity: newQuantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            });
+    }
+
+    function removeItem(productId) {
+        if (confirm('Remove this item from cart?')) {
+            fetch(`/student/cart/remove/${productId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+        }
+    }
+
+    function clearCart() {
+        if (confirm('Clear your entire cart?')) {
+            fetch('/student/cart/clear', {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+        }
+    }
+
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+        type === 'success' ? 'bg-green-500' : 'bg-red-500'
+    }`;
+        toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
 @endsection

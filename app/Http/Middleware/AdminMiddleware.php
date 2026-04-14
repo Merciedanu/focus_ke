@@ -16,32 +16,26 @@ class AdminMiddleware
 
         $user = Auth::user();
 
-        // Check if user is admin or super_admin
         if ($user->user_type === 'admin' || $user->user_type === 'super_admin') {
             return $next($request);
         }
 
-        // Redirect based on user type
+        // Redirect other user types
         if ($user->user_type === 'student') {
             return redirect('/student/dashboard');
         }
-
         if ($user->user_type === 'associate') {
             return redirect('/associate/dashboard');
         }
-
         if ($user->user_type === 'stem') {
             return redirect('/stem/dashboard');
         }
-
         if ($user->user_type === 'cmf') {
             return redirect('/cmf/dashboard');
         }
-
         if ($user->user_type === 'tatua_staff') {
             return redirect('/tatua/dashboard');
         }
-
         if ($user->user_type === 'bookstalls_staff') {
             return redirect('/bookstalls/dashboard');
         }

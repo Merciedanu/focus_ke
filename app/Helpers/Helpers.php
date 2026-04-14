@@ -334,17 +334,91 @@ class Helpers
         ];
     }
 }
-if (!function_exists('getUserFullName')) {
-    function getUserFullName($user)
+
+// ============================================
+// GLOBAL HELPER FUNCTIONS (ONLY ONCE)
+// ============================================
+
+if (!function_exists('formatMoney')) {
+    function formatMoney($amount, $symbol = true)
     {
-        if (!$user) return 'N/A';
-        return "{$user->first_name} {$user->last_name}";
+        return \App\Helpers\Helpers::formatMoney($amount, $symbol);
     }
 }
 
-if (!function_exists('formatMoney')) {
-    function formatMoney($amount)
+if (!function_exists('formatDate')) {
+    function formatDate($date, $format = 'M d, Y')
     {
-        return 'KSh ' . number_format($amount, 2);
+        return \App\Helpers\Helpers::formatDate($date, $format);
+    }
+}
+
+if (!function_exists('formatDateTime')) {
+    function formatDateTime($date)
+    {
+        return \App\Helpers\Helpers::formatDateTime($date);
+    }
+}
+
+if (!function_exists('getUserFullName')) {
+    function getUserFullName($user)
+    {
+        return \App\Helpers\Helpers::getUserFullName($user);
+    }
+}
+
+if (!function_exists('getUserInitials')) {
+    function getUserInitials($user)
+    {
+        return \App\Helpers\Helpers::getUserInitials($user);
+    }
+}
+
+if (!function_exists('getOrderStatusBadge')) {
+    function getOrderStatusBadge($status)
+    {
+        return \App\Helpers\Helpers::getOrderStatusBadge($status);
+    }
+}
+
+if (!function_exists('getPaymentStatusBadge')) {
+    function getPaymentStatusBadge($status)
+    {
+        return \App\Helpers\Helpers::getPaymentStatusBadge($status);
+    }
+}
+
+if (!function_exists('generateOrderNumber')) {
+    function generateOrderNumber()
+    {
+        return \App\Helpers\Helpers::generateOrderNumber();
+    }
+}
+
+if (!function_exists('generatePaymentNumber')) {
+    function generatePaymentNumber()
+    {
+        return \App\Helpers\Helpers::generatePaymentNumber();
+    }
+}
+
+if (!function_exists('calculatePercentage')) {
+    function calculatePercentage($part, $total)
+    {
+        return \App\Helpers\Helpers::calculatePercentage($part, $total);
+    }
+}
+
+if (!function_exists('truncate')) {
+    function truncate($text, $length = 100, $ellipsis = '...')
+    {
+        return \App\Helpers\Helpers::truncate($text, $length, $ellipsis);
+    }
+}
+
+if (!function_exists('timeAgo')) {
+    function timeAgo($datetime)
+    {
+        return \App\Helpers\Helpers::timeAgo($datetime);
     }
 }

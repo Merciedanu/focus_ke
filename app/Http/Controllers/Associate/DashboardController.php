@@ -9,6 +9,7 @@ use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class DashboardController extends Controller
 {
@@ -33,7 +34,7 @@ class DashboardController extends Controller
         $cart = session()->get('associate_cart', []);
         $cartCount = array_sum(array_column($cart, 'quantity'));
 
-        // Get featured products with associate pricing
+        // Get featured products from database (both TATUA and Bookstalls)
         $featuredProducts = Product::where('is_active', true)
             ->with(['stock', 'prices' => function ($query) {
                 $query->where('user_type', 'associate')->where('is_current', true);
@@ -42,27 +43,10 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        // Transform products
+        // Transform products - Associates see FULL price (no discount)
         $featuredProducts = $featuredProducts->map(function ($product) {
-            $price = $product->prices->first();
-            $product->display_price = $price ? $price->price : 0;
+            $product->display_price = $product->associate_price;
             $product->stock_quantity = $product->stock ? $product->stock->quantity : 0;
-
-            // Stock status
-            if ($product->stock_quantity <= 0) {
-                $product->stock_status = 'out_of_stock';
-                $product->stock_text = 'Out of Stock';
-                $product->stock_class = 'bg-red-500';
-            } elseif ($product->stock_quantity <= 5) {
-                $product->stock_status = 'low_stock';
-                $product->stock_text = 'Low Stock';
-                $product->stock_class = 'bg-yellow-500';
-            } else {
-                $product->stock_status = 'in_stock';
-                $product->stock_text = 'In Stock';
-                $product->stock_class = 'bg-green-500';
-            }
-
             return $product;
         });
 
@@ -86,10 +70,8 @@ class DashboardController extends Controller
             }])
             ->paginate(12);
 
-        // Transform products
         $products->getCollection()->transform(function ($product) {
-            $price = $product->prices->first();
-            $product->display_price = $price ? $price->price : 0;
+            $product->display_price = $product->associate_price;
             $product->stock_quantity = $product->stock ? $product->stock->quantity : 0;
             return $product;
         });
@@ -119,7 +101,13 @@ class DashboardController extends Controller
     public function profile()
     {
         $user = Auth::user();
-        return view('associate.profile', compact('user'));
+        $totalOrders = Order::where('user_id', $user->id)->count();
+        $totalSpent = Order::where('user_id', $user->id)->where('order_status', 'delivered')->sum('total_amount');
+
+        $cart = session()->get('associate_cart', []);
+        $cartCount = array_sum(array_column($cart, 'quantity'));
+
+        return view('associate.profile', compact('user', 'totalOrders', 'totalSpent', 'cartCount'));
     }
 
     public function updateProfile(Request $request)
@@ -132,8 +120,38 @@ class DashboardController extends Controller
             'phone_number' => 'required|string|max:20',
         ]);
 
-        $user->update($request->only(['first_name', 'last_name', 'phone_number']));
+        $user->first_name = $request->first_name;
+        $user->last_name = $request->last_name;
+        $user->phone_number = $request->phone_number;
+        $user->save();
 
-        return back()->with('success', 'Profile updated successfully!');
+        return redirect()->back()->with('success', 'Profile updated successfully!');
+    }
+
+    public function uploadPicture(Request $request)
+    {
+        $request->validate([
+            'profile_picture' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
+        ]);
+
+        $user = Auth::user();
+
+        $uploadPath = public_path('uploads/profile');
+        if (!file_exists($uploadPath)) {
+            mkdir($uploadPath, 0777, true);
+        }
+
+        if ($user->profile_picture && file_exists(public_path($user->profile_picture))) {
+            unlink(public_path($user->profile_picture));
+        }
+
+        $file = $request->file('profile_picture');
+        $filename = time() . '_' . $user->id . '.' . $file->getClientOriginalExtension();
+        $file->move($uploadPath, $filename);
+
+        $user->profile_picture = 'uploads/profile/' . $filename;
+        $user->save();
+
+        return redirect()->back()->with('success', 'Profile picture updated successfully!');
     }
 }

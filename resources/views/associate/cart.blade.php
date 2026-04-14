@@ -1,55 +1,72 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout - Associate Portal')
+@section('title', 'My Cart - Associate Portal')
 
 @section('content')
 <div class="fade-in">
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-white mb-2">Checkout</h1>
-        <p class="text-gray-400">Complete your purchase</p>
+        <h1 class="text-3xl font-bold text-white mb-2">Shopping Cart</h1>
+        <p class="text-gray-400">Review your items before checkout</p>
     </div>
 
+    @if(count($items) > 0)
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Checkout Form -->
-        <div class="lg:col-span-2">
-            <form method="POST" action="{{ route('associate.checkout.place') }}" id="checkoutForm">
-                @csrf
-
-                <div class="glass-card p-6 mb-6">
-                    <h2 class="text-xl font-bold text-white mb-4">Payment Method</h2>
-
-                    <div class="space-y-3">
-                        <label class="flex items-center p-4 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-700/50 transition">
-                            <input type="radio" name="payment_method" value="mpesa" class="mr-3 text-purple-500" required>
-                            <i class="fab fa-mpesa text-green-500 text-2xl mr-3"></i>
-                            <div>
-                                <p class="text-white font-semibold">M-Pesa</p>
-                                <p class="text-gray-400 text-sm">Pay using M-Pesa STK Push</p>
-                            </div>
-                        </label>
-
-                        <label class="flex items-center p-4 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-700/50 transition">
-                            <input type="radio" name="payment_method" value="cash" class="mr-3 text-purple-500">
-                            <i class="fas fa-money-bill-wave text-yellow-500 text-2xl mr-3"></i>
-                            <div>
-                                <p class="text-white font-semibold">Cash on Pickup</p>
-                                <p class="text-gray-400 text-sm">Pay when you pick up your items</p>
-                            </div>
-                        </label>
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 space-y-4">
+            @foreach($items as $item)
+            <div class="glass-card p-4 cart-item" data-id="{{ $item['id'] }}">
+                <div class="flex gap-4">
+                    <div class="w-24 h-24 bg-gray-800 rounded-lg overflow-hidden flex-shrink-0">
+                        @if($item['image'])
+                        <img src="{{ asset('storage/' . $item['image']) }}" alt="{{ $item['name'] }}" class="w-full h-full object-cover">
+                        @else
+                        <div class="w-full h-full flex items-center justify-center">
+                            <i class="fas fa-image text-gray-600 text-3xl"></i>
+                        </div>
+                        @endif
                     </div>
 
-                    <div id="mpesaFields" class="mt-4 hidden">
-                        <label class="block text-gray-300 mb-2">M-Pesa Phone Number</label>
-                        <input type="tel" name="mpesa_phone" placeholder="0712345678"
-                            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none">
-                        <p class="text-gray-500 text-xs mt-2">You will receive a prompt on your phone to complete payment</p>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-white font-semibold text-lg">{{ $item['name'] }}</h3>
+                                <p class="text-orange-500 font-bold mt-1">KSh {{ number_format($item['price'], 2) }}</p>
+                            </div>
+                            <button onclick="removeItem({{ $item['id'] }})" class="text-red-500 hover:text-red-400">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex justify-between items-center mt-4">
+                            <div class="flex items-center space-x-3">
+                                <button onclick="updateQuantity({{ $item['id'] }}, {{ $item['quantity'] - 1 }})"
+                                    class="w-8 h-8 bg-gray-700 rounded-lg hover:bg-gray-600 transition"
+                                    {{ $item['quantity'] <= 1 ? 'disabled' : '' }}>
+                                    <i class="fas fa-minus text-white text-sm"></i>
+                                </button>
+                                <span class="text-white font-semibold w-12 text-center">{{ $item['quantity'] }}</span>
+                                <button onclick="updateQuantity({{ $item['id'] }}, {{ $item['quantity'] + 1 }})"
+                                    class="w-8 h-8 bg-gray-700 rounded-lg hover:bg-gray-600 transition"
+                                    {{ $item['quantity'] >= $item['stock'] ? 'disabled' : '' }}>
+                                    <i class="fas fa-plus text-white text-sm"></i>
+                                </button>
+                            </div>
+                            <p class="text-white font-bold">KSh <span class="item-subtotal">{{ number_format($item['subtotal'], 2) }}</span></p>
+                        </div>
+
+                        @if($item['stock'] <= 5 && $item['stock']> 0)
+                            <p class="text-yellow-500 text-xs mt-2">
+                                <i class="fas fa-exclamation-triangle mr-1"></i> Only {{ $item['stock'] }} left in stock!
+                            </p>
+                            @endif
                     </div>
                 </div>
+            </div>
+            @endforeach
 
-                <button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:scale-105 transition-transform">
-                    Place Order
-                </button>
-            </form>
+            <button onclick="clearCart()" class="text-red-500 hover:text-red-400 text-sm">
+                <i class="fas fa-trash-alt mr-1"></i> Clear Cart
+            </button>
         </div>
 
         <!-- Order Summary -->
@@ -57,45 +74,118 @@
             <div class="glass-card p-6 sticky top-24">
                 <h2 class="text-xl font-bold text-white mb-4">Order Summary</h2>
 
-                <div class="space-y-3 max-h-96 overflow-y-auto mb-4">
-                    @foreach($items as $item)
-                    <div class="flex justify-between text-gray-300 text-sm">
-                        <span>{{ $item['product']->name }} x{{ $item['quantity'] }}</span>
-                        <span>KSh {{ number_format($item['subtotal'], 2) }}</span>
+                <div class="space-y-3 border-b border-gray-700 pb-4">
+                    <div class="flex justify-between text-gray-400">
+                        <span>Subtotal ({{ count($items) }} items)</span>
+                        <span>KSh <span id="subtotal">{{ number_format($total, 2) }}</span></span>
                     </div>
-                    @endforeach
+                    <div class="flex justify-between text-gray-400">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                    </div>
                 </div>
 
-                <div class="border-t border-gray-700 pt-4">
-                    <div class="flex justify-between text-white font-bold text-xl">
-                        <span>Total</span>
-                        <span>KSh {{ number_format($total, 2) }}</span>
-                    </div>
+                <div class="flex justify-between text-white font-bold text-xl mt-4">
+                    <span>Total</span>
+                    <span>KSh <span id="total">{{ number_format($total, 2) }}</span></span>
                 </div>
+
+                <a href="{{ route('associate.checkout') }}"
+                    class="block w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white text-center py-3 rounded-lg mt-6 hover:scale-105 transition-transform">
+                    Proceed to Checkout
+                </a>
+
+                <a href="{{ route('associate.products') }}" class="block w-full text-center text-orange-500 hover:text-orange-400 mt-4">
+                    Continue Shopping
+                </a>
             </div>
         </div>
     </div>
+    @else
+    <div class="glass-card p-12 text-center">
+        <i class="fas fa-shopping-cart text-gray-500 text-6xl mb-4"></i>
+        <h3 class="text-xl font-bold text-white mb-2">Your cart is empty</h3>
+        <p class="text-gray-400 mb-6">Looks like you haven't added any items yet</p>
+        <a href="{{ route('associate.products') }}" class="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-3 rounded-lg hover:scale-105 transition-transform inline-block">
+            Browse Products
+        </a>
+    </div>
+    @endif
 </div>
 
 <style>
     .glass-card {
         background: rgba(15, 23, 42, 0.8);
         backdrop-filter: blur(12px);
-        border: 1px solid rgba(168, 85, 247, 0.2);
+        border: 1px solid rgba(249, 115, 22, 0.2);
         border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+        border-color: rgba(249, 115, 22, 0.5);
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 </style>
 
 <script>
-    document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            const mpesaFields = document.getElementById('mpesaFields');
-            if (this.value === 'mpesa') {
-                mpesaFields.classList.remove('hidden');
-            } else {
-                mpesaFields.classList.add('hidden');
-            }
-        });
-    });
+    function updateQuantity(productId, newQuantity) {
+        if (newQuantity < 1) return;
+
+        fetch(`/associate/cart/update/${productId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    quantity: newQuantity
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+    }
+
+    function removeItem(productId) {
+        if (confirm('Remove this item from cart?')) {
+            fetch(`/associate/cart/remove/${productId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+        }
+    }
+
+    function clearCart() {
+        if (confirm('Clear your entire cart?')) {
+            fetch('/associate/cart/clear', {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+        }
+    }
 </script>
 @endsection

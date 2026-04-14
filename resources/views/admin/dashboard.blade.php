@@ -1,205 +1,141 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', 'Admin Dashboard - FOCUS Kenya')
 
 @section('content')
-<div class="container-fluid">
-    <!-- Stats Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card stat-card bg-primary text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Total Products</h6>
-                            <h2 class="mt-2 mb-0">{{ $totalProducts ?? 0 }}</h2>
-                        </div>
-                        <i class="fas fa-box fa-2x opacity-50"></i>
-                    </div>
-                </div>
+<div class="fade-in">
+    <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-8 mb-8 text-white">
+        <h1 class="text-3xl font-bold mb-2">Admin Dashboard</h1>
+        <p class="text-orange-100">Manage orders, users, and monitor system performance.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="stat-card">
+            <div class="stat-icon bg-orange-500/20">
+                <i class="fas fa-shopping-cart text-orange-500 text-2xl"></i>
+            </div>
+            <div class="mt-4">
+                <h3 class="text-2xl font-bold text-white">{{ $totalOrders }}</h3>
+                <p class="text-gray-400 text-sm">Total Orders</p>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card stat-card bg-success text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Total Orders</h6>
-                            <h2 class="mt-2 mb-0">{{ $totalOrders ?? 0 }}</h2>
-                        </div>
-                        <i class="fas fa-shopping-cart fa-2x opacity-50"></i>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-orange-500/20">
+                <i class="fas fa-users text-orange-500 text-2xl"></i>
+            </div>
+            <div class="mt-4">
+                <h3 class="text-2xl font-bold text-white">{{ $totalUsers }}</h3>
+                <p class="text-gray-400 text-sm">Total Users</p>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card stat-card bg-info text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Total Revenue</h6>
-                            <h2 class="mt-2 mb-0">KSh {{ number_format($totalRevenue ?? 0, 2) }}</h2>
-                        </div>
-                        <i class="fas fa-chart-line fa-2x opacity-50"></i>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-orange-500/20">
+                <i class="fas fa-chart-line text-orange-500 text-2xl"></i>
+            </div>
+            <div class="mt-4">
+                <h3 class="text-2xl font-bold text-white">KSh {{ number_format($totalRevenue, 2) }}</h3>
+                <p class="text-gray-400 text-sm">Total Revenue</p>
             </div>
         </div>
 
-        <div class="col-md-3">
-            <div class="card stat-card bg-warning text-white">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="card-title mb-0">Total Customers</h6>
-                            <h2 class="mt-2 mb-0">{{ ($totalStudents ?? 0) + ($totalAssociates ?? 0) }}</h2>
-                        </div>
-                        <i class="fas fa-users fa-2x opacity-50"></i>
-                    </div>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-yellow-500/20">
+                <i class="fas fa-clock text-yellow-500 text-2xl"></i>
+            </div>
+            <div class="mt-4">
+                <h3 class="text-2xl font-bold text-white">{{ $pendingOrders }}</h3>
+                <p class="text-gray-400 text-sm">Pending Orders</p>
             </div>
         </div>
     </div>
 
-    <!-- Second Row Stats -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="text-muted mb-2">Students</h6>
-                    <h3 class="mb-0">{{ $totalStudents ?? 0 }}</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="text-muted mb-2">Associates</h6>
-                    <h3 class="mb-0">{{ $totalAssociates ?? 0 }}</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="text-muted mb-2">Pending Orders</h6>
-                    <h3 class="mb-0 text-warning">{{ $pendingOrders ?? 0 }}</h3>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body">
-                    <h6 class="text-muted mb-2">Low Stock Products</h6>
-                    <h3 class="mb-0 text-danger">{{ $lowStockProducts ?? 0 }}</h3>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Recent Orders Table -->
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">Recent Orders</h5>
-                </div>
-                <div class="card-body">
-                    @if(isset($recentOrders) && $recentOrders->count() > 0)
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Order #</th>
-                                    <th>Customer</th>
-                                    <th>Date</th>
-                                    <th>Total</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($recentOrders as $order)
-                                <tr>
-                                    <td>{{ $order->order_number }}</td>
-                                    <td>{{ $order->user->first_name }} {{ $order->user->last_name }}</td>
-                                    <td>{{ $order->created_at->format('M d, Y') }}</td>
-                                    <td>KSh {{ number_format($order->total_amount, 2) }}</td>
-                                    <td>
-                                        <span class="badge bg-{{ $order->order_status == 'delivered' ? 'success' : ($order->order_status == 'cancelled' ? 'danger' : 'warning') }}">
-                                            {{ ucfirst($order->order_status) }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="glass-card p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Recent Orders</h2>
+            <div class="space-y-3">
+                @foreach($recentOrders as $order)
+                <div class="bg-gray-800/50 rounded-lg p-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-white font-semibold text-sm">#{{ $order->order_number }}</p>
+                            <p class="text-gray-400 text-xs">{{ $order->user->first_name ?? 'N/A' }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-orange-500 font-bold text-sm">KSh {{ number_format($order->total_amount, 2) }}</p>
+                            <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-500/20 text-yellow-500">
+                                {{ ucfirst($order->order_status) }}
+                            </span>
+                        </div>
                     </div>
-                    <div class="text-center mt-3">
-                        <a href="{{ route('admin.orders.index') }}" class="btn btn-sm btn-primary">
-                            View All Orders
-                        </a>
-                    </div>
-                    @else
-                    <p class="text-center text-muted">No orders found</p>
-                    @endif
                 </div>
+                @endforeach
             </div>
         </div>
-    </div>
 
-    <!-- Low Stock Products -->
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">Low Stock Alerts</h5>
-                </div>
-                <div class="card-body">
-                    @if(isset($lowStockProductsList) && $lowStockProductsList->count() > 0)
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Product</th>
-                                    <th>SKU</th>
-                                    <th>Current Stock</th>
-                                    <th>Threshold</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($lowStockProductsList as $product)
-                                <tr>
-                                    <td>{{ $product->name }}</td>
-                                    <td>{{ $product->sku }}</td>
-                                    <td class="text-danger">{{ $product->stock->quantity ?? 0 }}</td>
-                                    <td>{{ $product->low_stock_threshold }}</td>
-                                    <td>
-                                        <span class="badge bg-danger">Low Stock</span>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+        <div class="glass-card p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Recent Users</h2>
+            <div class="space-y-3">
+                @foreach($recentUsers as $user)
+                <div class="bg-gray-800/50 rounded-lg p-3">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-white font-semibold text-sm">{{ $user->first_name }} {{ $user->last_name }}</p>
+                            <p class="text-gray-400 text-xs">{{ $user->email }}</p>
+                        </div>
+                        <div>
+                            <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium 
+                                {{ $user->user_type == 'student' ? 'bg-blue-500/20 text-blue-500' : 
+                                   ($user->user_type == 'associate' ? 'bg-purple-500/20 text-purple-500' : 
+                                   ($user->user_type == 'tatua_staff' ? 'bg-orange-500/20 text-orange-500' : 'bg-gray-500/20 text-gray-500')) }}">
+                                {{ ucfirst(str_replace('_', ' ', $user->user_type)) }}
+                            </span>
+                        </div>
                     </div>
-                    <div class="text-center mt-3">
-                        <a href="{{ route('admin.products.index', ['status' => 'low_stock']) }}" class="btn btn-sm btn-warning">
-                            View All Low Stock Products
-                        </a>
-                    </div>
-                    @else
-                    <p class="text-center text-success">
-                        <i class="fas fa-check-circle"></i> All products have sufficient stock!
-                    </p>
-                    @endif
                 </div>
+                @endforeach
             </div>
         </div>
     </div>
 </div>
+
+<style>
+    .stat-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(249, 115, 22, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(249, 115, 22, 0.5);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .glass-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(249, 115, 22, 0.2);
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+        border-color: rgba(249, 115, 22, 0.5);
+    }
+</style>
 @endsection

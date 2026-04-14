@@ -3,21 +3,322 @@
 @section('title', 'CMF Dashboard - FOCUS Kenya')
 
 @section('content')
-<div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div class="bg-gray-800/50 backdrop-blur-sm overflow-hidden shadow-sm rounded-lg">
-            <div class="p-6 text-white">
-                <h1 class="text-2xl font-bold">Welcome, {{ $user->first_name }}!</h1>
-                <p class="text-gray-400 mt-1">CMF Dashboard - Campus Representative</p>
+<div class="fade-in">
+    <!-- Welcome Banner -->
+    <div class="bg-gradient-to-r from-teal-600 to-teal-700 rounded-2xl p-8 mb-8 text-white">
+        <h1 class="text-3xl font-bold mb-2">Welcome, {{ auth()->user()->first_name }}! 👋</h1>
+        <p class="text-teal-100">CMF Representative Dashboard - Manage Student Orders</p>
+    </div>
 
-                <div class="mt-8 p-4 bg-orange-500/10 rounded-lg border border-orange-500/20">
-                    <p class="text-sm text-gray-300">
-                        <i class="fas fa-info-circle text-orange-500 mr-2"></i>
-                        CMF dashboard coming soon. You can approve student orders and confirm pickups.
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="stat-card">
+            <div class="stat-icon bg-blue-500/20">
+                <i class="fas fa-users text-blue-500 text-2xl"></i>
+            </div>
+            <div class="stat-card cursor-pointer group" onclick="window.location='{{ route('cmf.students') }}'">
+                <div class="stat-icon bg-blue-500/20 group-hover:bg-blue-500/30 transition">
+                    <i class="fas fa-users text-blue-500 text-3xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-3xl font-bold text-white">{{ $stats['total_students'] ?? 0 }}</h3>
+                    <p class="text-gray-400 text-sm flex items-center justify-center gap-1">
+                        <i class="fas fa-user-graduate text-xs"></i>
+                        Students Under Your Care
+                    </p>
+                </div>
+                <div class="mt-2 opacity-0 group-hover:opacity-100 transition">
+                    <span class="text-blue-400 text-xs">Click to view <i class="fas fa-arrow-right ml-1"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card cursor-pointer" onclick="window.location='{{ route('cmf.pending-approvals') }}'">
+            <div class="stat-icon bg-yellow-500/20">
+                <i class="fas fa-clock text-yellow-500 text-2xl"></i>
+            </div>
+            <div class="stat-card cursor-pointer group" onclick="window.location='{{ route('cmf.pending-approvals') }}'">
+                <div class="stat-icon bg-yellow-500/20 group-hover:bg-yellow-500/30 transition">
+                    <i class="fas fa-clock text-yellow-500 text-3xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-3xl font-bold text-yellow-500">{{ $stats['pending_approvals'] ?? 0 }}</h3>
+                    <p class="text-gray-400 text-sm flex items-center justify-center gap-1">
+                        <i class="fas fa-hourglass-half text-xs"></i>
+                        Pending Approvals
+                    </p>
+                </div>
+                <div class="mt-2 opacity-0 group-hover:opacity-100 transition">
+                    <span class="text-yellow-400 text-xs">Click to view <i class="fas fa-arrow-right ml-1"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card cursor-pointer" onclick="window.location='{{ route('cmf.pickup-list') }}'">
+            <div class="stat-icon bg-green-500/20">
+                <i class="fas fa-box-open text-green-500 text-2xl"></i>
+            </div>
+            <div class="stat-card cursor-pointer group" onclick="window.location='{{ route('cmf.pickup-list') }}'">
+                <div class="stat-icon bg-green-500/20 group-hover:bg-green-500/30 transition">
+                    <i class="fas fa-box-open text-green-500 text-3xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-3xl font-bold text-green-500">{{ $stats['ready_for_pickup'] ?? 0 }}</h3>
+                    <p class="text-gray-400 text-sm flex items-center justify-center gap-1">
+                        <i class="fas fa-truck text-xs"></i>
+                        Ready for Pickup
+                    </p>
+                </div>
+                <div class="mt-2 opacity-0 group-hover:opacity-100 transition">
+                    <span class="text-green-400 text-xs">Click to view <i class="fas fa-arrow-right ml-1"></i></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon bg-purple-500/20">
+                <i class="fas fa-check-circle text-purple-500 text-2xl"></i>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-purple-500/20">
+                    <i class="fas fa-check-circle text-purple-500 text-3xl"></i>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-3xl font-bold text-white">{{ $stats['total_approved'] ?? 0 }}</h3>
+                    <p class="text-gray-400 text-sm flex items-center justify-center gap-1">
+                        <i class="fas fa-check-double text-xs"></i>
+                        Total Approved Orders
                     </p>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Pending Approvals Section -->
+    @if(isset($pendingApprovals) && $pendingApprovals->count() > 0)
+    <div class="glass-card p-6 mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold text-white">Pending Approvals</h2>
+            <a href="{{ route('cmf.pending-approvals') }}" class="text-yellow-500 hover:text-yellow-400 text-sm">
+                View All <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+        <div class="space-y-3">
+            @foreach($pendingApprovals as $order)
+            <div class="bg-gray-800/50 rounded-lg p-4 border-l-4 border-yellow-500">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white font-semibold">Order #{{ $order->order_number }}</p>
+                        <p class="text-gray-400 text-sm">Student: {{ $order->user->first_name }} {{ $order->user->last_name }}</p>
+                        <p class="text-gray-400 text-sm">Amount: <span class="text-orange-500 font-bold">KSh {{ number_format($order->total_amount, 2) }}</span></p>
+                        <p class="text-gray-400 text-sm">Paid: KSh {{ number_format($order->paid_amount, 2) }} ({{ round(($order->paid_amount / $order->total_amount) * 100) }}%)</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="approveOrder({{ $order->id }})" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                            <i class="fas fa-check mr-1"></i> Approve
+                        </button>
+                        <button onclick="showRejectModal({{ $order->id }}, '{{ $order->order_number }}')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                            <i class="fas fa-times mr-1"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
+    <!-- Ready for Pickup Section -->
+    @if(isset($readyForPickup) && $readyForPickup->count() > 0)
+    <div class="glass-card p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold text-white">Ready for Pickup</h2>
+            <a href="{{ route('cmf.pickup-list') }}" class="text-green-500 hover:text-green-400 text-sm">
+                View All <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+        <div class="space-y-3">
+            @foreach($readyForPickup as $order)
+            <div class="bg-gray-800/50 rounded-lg p-4 border-l-4 border-green-500">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-white font-semibold">Order #{{ $order->order_number }}</p>
+                        <p class="text-gray-400 text-sm">Student: {{ $order->user->first_name }} {{ $order->user->last_name }}</p>
+                        <p class="text-gray-400 text-sm">Phone: {{ $order->user->phone_number ?? 'N/A' }}</p>
+                    </div>
+                    <button onclick="confirmPickup({{ $order->id }})" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-check-double mr-1"></i> Confirm Pickup
+                    </button>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
+    @if((!isset($pendingApprovals) || $pendingApprovals->count() == 0) && (!isset($readyForPickup) || $readyForPickup->count() == 0))
+    <div class="glass-card p-12 text-center">
+        <i class="fas fa-check-circle text-green-500 text-6xl mb-4"></i>
+        <h3 class="text-xl font-bold text-white mb-2">All Caught Up!</h3>
+        <p class="text-gray-400">No pending approvals or pickups at the moment.</p>
+    </div>
+    @endif
 </div>
+
+<!-- Reject Modal -->
+<div id="rejectModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center">
+    <div class="bg-[#0f172a] rounded-2xl p-6 max-w-md w-full mx-4 border border-red-500/20">
+        <div class="text-center">
+            <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-exclamation-triangle text-red-500 text-3xl"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">Reject Order</h2>
+            <p class="text-gray-400 mb-4" id="rejectOrderNumber"></p>
+            <textarea id="rejectReason" rows="3" class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-red-500 focus:outline-none" placeholder="Reason for rejection..."></textarea>
+            <div class="flex gap-3 mt-4">
+                <button onclick="closeRejectModal()" class="flex-1 bg-gray-700 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition">
+                    Cancel
+                </button>
+                <button onclick="submitRejection()" class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                    Reject Order
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(249, 115, 22, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(249, 115, 22, 0.5);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .glass-card {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(249, 115, 22, 0.2);
+        border-radius: 1rem;
+        padding: 1.5rem;
+    }
+</style>
+
+<script>
+    let currentOrderId = null;
+
+    function approveOrder(orderId) {
+        if (!confirm('Are you sure you want to approve this order?')) return;
+
+        fetch(`/cmf/approve-order/${orderId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => showToast('Error approving order', 'error'));
+    }
+
+    function showRejectModal(orderId, orderNumber) {
+        currentOrderId = orderId;
+        document.getElementById('rejectOrderNumber').innerHTML = `Order #${orderNumber}`;
+        document.getElementById('rejectModal').classList.remove('hidden');
+        document.getElementById('rejectModal').style.display = 'flex';
+    }
+
+    function closeRejectModal() {
+        document.getElementById('rejectModal').classList.add('hidden');
+        document.getElementById('rejectModal').style.display = 'none';
+        document.getElementById('rejectReason').value = '';
+        currentOrderId = null;
+    }
+
+    function submitRejection() {
+        const reason = document.getElementById('rejectReason').value;
+        if (!reason.trim()) {
+            showToast('Please provide a reason for rejection', 'error');
+            return;
+        }
+
+        fetch(`/cmf/reject-order/${currentOrderId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    reason: reason
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => showToast('Error rejecting order', 'error'));
+    }
+
+    function confirmPickup(orderId) {
+        if (!confirm('Confirm that the student has picked up their items?')) return;
+
+        fetch(`/cmf/confirm-pickup/${orderId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => showToast('Error confirming pickup', 'error'));
+    }
+
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} animate-slide-up`;
+        toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>${message}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+</script>
 @endsection

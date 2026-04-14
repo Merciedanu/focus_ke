@@ -8,34 +8,69 @@ use Illuminate\Http\Request;
 
 class StockController extends Controller
 {
-    public function getUpdates()
+    public function getStock($id)
     {
-        $products = Product::with('stock')
-            ->whereHas('stock', function ($q) {
-                $q->where('quantity', '<=', 50); // Only track products with changes
-            })
-            ->get();
+        $product = Product::with('stock')->find($id);
+        $cart = session()->get('cart', []);
+        $reservedQty = isset($cart[$id]) ? $cart[$id]['quantity'] : 0;
 
-        $data = [];
-        foreach ($products as $product) {
-            $data[$product->id] = [
-                'quantity' => $product->stock_quantity,
-                'status' => $product->stock_status
+        $dbStock = $product && $product->stock ? $product->stock->quantity : 0;
+        $availableStock = $dbStock - $reservedQty;
+
+        return response()->json([
+            'success' => true,
+            'product_id' => $id,
+            'available_stock' => $availableStock,
+            'total_stock' => $dbStock,
+            'reserved_stock' => $reservedQty,
+            'stock_text' => $availableStock <= 0 ? 'Out of Stock' : ($availableStock <= 5 ? 'Low Stock' : 'In Stock'),
+            'stock_class' => $availableStock <= 0 ? 'bg-red-500' : ($availableStock <= 5 ? 'bg-yellow-500' : 'bg-green-500')
+        ]);
+    }
+
+    public function getMultipleStocks(Request $request)
+    {
+        $productIds = $request->input('product_ids', []);
+        $cart = session()->get('cart', []);
+        $stocks = [];
+
+        foreach ($productIds as $id) {
+            $product = Product::with('stock')->find($id);
+            $reservedQty = isset($cart[$id]) ? $cart[$id]['quantity'] : 0;
+            $dbStock = $product && $product->stock ? $product->stock->quantity : 0;
+            $availableStock = $dbStock - $reservedQty;
+
+            $stocks[$id] = [
+                'available_stock' => $availableStock,
+                'total_stock' => $dbStock,
+                'reserved_stock' => $reservedQty,
+                'stock_text' => $availableStock <= 0 ? 'Out of Stock' : ($availableStock <= 5 ? 'Low Stock' : 'In Stock'),
+                'stock_class' => $availableStock <= 0 ? 'bg-red-500' : ($availableStock <= 5 ? 'bg-yellow-500' : 'bg-green-500')
             ];
         }
 
-        return response()->json($data);
+        return response()->json([
+            'success' => true,
+            'stocks' => $stocks
+        ]);
     }
 
-    public function getProductStock($product)
+    public function getLowStockAlerts()
     {
-        $product = Product::findOrFail($product);
+        $lowStockProducts = Product::whereHas('stock', function ($q) {
+            $q->where('quantity', '<=', 5)->where('quantity', '>', 0);
+        })->with('stock')->get();
+
+        $outOfStockProducts = Product::whereHas('stock', function ($q) {
+            $q->where('quantity', '<=', 0);
+        })->with('stock')->get();
 
         return response()->json([
-            'product_id' => $product->id,
-            'quantity' => $product->stock_quantity,
-            'status' => $product->stock_status,
-            'low_stock_threshold' => $product->low_stock_threshold
+            'success' => true,
+            'low_stock' => $lowStockProducts,
+            'out_of_stock' => $outOfStockProducts,
+            'low_stock_count' => $lowStockProducts->count(),
+            'out_of_stock_count' => $outOfStockProducts->count()
         ]);
     }
 }

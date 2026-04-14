@@ -323,6 +323,21 @@
                     </div>
                     @endif
                 </div>
+                @if($order->payment_status != 'fully_paid')
+                <div class="mt-4 flex gap-3">
+                    <button onclick="showMpesaModal({{ $order->id }}, {{ $order->total_amount - $order->paid_amount }})"
+                        class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-mobile-alt mr-2"></i>Pay with M-PESA
+                    </button>
+
+                    <button onclick="showCashPaymentForm({{ $order->id }})"
+                        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-money-bill mr-2"></i>Pay with Cash
+                    </button>
+                </div>
+                @endif
+
+                @include('student.partials.mpesa-modal')
 
                 <!-- Order Summary - Right Column -->
                 <div class="space-y-6">
@@ -425,6 +440,7 @@
             particle.style.animationDelay = index * 0.5 + 's';
         });
     </script>
+
 </body>
 
 </html>

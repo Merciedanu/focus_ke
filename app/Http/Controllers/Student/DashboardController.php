@@ -7,6 +7,8 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Payment;
+use App\Models\StockMovement;
+use App\Models\LowStockAlert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -18,47 +20,27 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
-        // Get featured products with prices and stock
+        // Get featured products from database (both TATUA and Bookstalls)
         $featuredProducts = Product::where('is_active', true)
             ->with(['stock', 'prices' => function ($query) {
-                $query->where('user_type', 'student')
-                    ->where('is_current', true);
+                $query->where('user_type', 'associate')->where('is_current', true);
             }])
             ->latest()
-            ->limit(4)
+            ->limit(8)
             ->get();
 
-        // Transform products to include price and stock info
+        // Transform products using model attributes (30% discount only)
         $featuredProducts = $featuredProducts->map(function ($product) {
-            $price = $product->prices->first();
-            $product->display_price = $price ? $price->price : 0;
+            $product->display_price = $product->student_price; // 30% off
+            $product->associate_price = $product->associate_price;
+            $product->savings = $product->savings;
             $product->stock_quantity = $product->stock ? $product->stock->quantity : 0;
-
-            // Add stock status
-            if ($product->stock_quantity <= 0) {
-                $product->stock_status = 'out_of_stock';
-                $product->stock_text = 'Out of Stock';
-                $product->stock_class = 'bg-red-500';
-            } elseif ($product->stock_quantity <= ($product->low_stock_threshold ?? 5)) {
-                $product->stock_status = 'low_stock';
-                $product->stock_text = 'Low Stock';
-                $product->stock_class = 'bg-yellow-500';
-            } else {
-                $product->stock_status = 'in_stock';
-                $product->stock_text = 'In Stock';
-                $product->stock_class = 'bg-green-500';
-            }
-
             return $product;
         });
 
-        // Get cart items and calculate cart count
+        // Get cart items
         $cart = session()->get('cart', []);
         $cartCount = array_sum(array_column($cart, 'quantity'));
-        $cartTotal = 0;
-        foreach ($cart as $item) {
-            $cartTotal += $item['price'] * $item['quantity'];
-        }
 
         // Get order statistics
         $totalOrders = Order::where('user_id', $user->id)->count();
@@ -73,52 +55,18 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Get monthly spending for chart
-        $months = [];
-        $monthlySpending = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $month = now()->subMonths($i);
-            $months[] = $month->format('M');
-            $spent = Order::where('user_id', $user->id)
-                ->where('order_status', 'delivered')
-                ->whereYear('created_at', $month->year)
-                ->whereMonth('created_at', $month->month)
-                ->sum('total_amount');
-            $monthlySpending[] = $spent;
-        }
-
-        // Get pending payments for Lipa Mdogo Mdogo
-        $pendingPayments = Order::where('user_id', $user->id)
-            ->where('order_status', 'approved')
-            ->where('fifty_percent_reached', false)
-            ->where('payment_status', '!=', 'fully_paid')
-            ->where('total_amount', '>', 'paid_amount')
-            ->get();
-
-        // Calculate outstanding balance
-        $totalPaid = Payment::whereHas('order', function ($q) use ($user) {
-            $q->where('user_id', $user->id);
-        })->sum('amount');
-        $totalOrderAmount = Order::where('user_id', $user->id)->sum('total_amount');
-        $outstandingBalance = $totalOrderAmount - $totalPaid;
-
         return view('student.dashboard', compact(
-            'user',  // <-- THIS WAS MISSING!
             'featuredProducts',
             'cartCount',
-            'cartTotal',
             'totalOrders',
             'pendingOrders',
             'totalSpent',
             'readyForPickup',
-            'recentOrders',
-            'months',
-            'monthlySpending',
-            'pendingPayments',
-            'outstandingBalance'
+            'recentOrders'
         ));
     }
 
+    // Rest of your methods remain the same...
     public function orders()
     {
         $orders = Order::where('user_id', Auth::id())
@@ -145,7 +93,6 @@ class DashboardController extends Controller
         $totalSpent = Order::where('user_id', $user->id)->where('order_status', 'delivered')->sum('total_amount');
         $readyForPickup = Order::where('user_id', $user->id)->where('order_status', 'ready_for_pickup')->count();
 
-        // Get cart count for profile page
         $cart = session()->get('cart', []);
         $cartCount = array_sum(array_column($cart, 'quantity'));
 
@@ -178,24 +125,23 @@ class DashboardController extends Controller
 
         $user = Auth::user();
 
-        // Create directory if not exists
-        if (!file_exists(public_path('uploads/profile'))) {
-            mkdir(public_path('uploads/profile'), 0777, true);
+        $uploadPath = public_path('uploads/profile');
+        if (!file_exists($uploadPath)) {
+            mkdir($uploadPath, 0777, true);
         }
 
-        // Delete old picture if exists
         if ($user->profile_picture && file_exists(public_path($user->profile_picture))) {
             unlink(public_path($user->profile_picture));
         }
 
         $file = $request->file('profile_picture');
         $filename = time() . '_' . $user->id . '.' . $file->getClientOriginalExtension();
-        $file->move(public_path('uploads/profile'), $filename);
+        $file->move($uploadPath, $filename);
 
         $user->profile_picture = 'uploads/profile/' . $filename;
         $user->save();
 
-        return redirect()->back()->with('success', 'Profile picture updated!');
+        return redirect()->back()->with('success', 'Profile picture updated successfully!');
     }
 
     public function checkout()
@@ -223,6 +169,14 @@ class DashboardController extends Controller
         }
 
         $user = Auth::user();
+
+        foreach ($cart as $productId => $item) {
+            $product = Product::with('stock')->find($productId);
+            if (!$product || !$product->stock || $product->stock->quantity < $item['quantity']) {
+                return redirect()->back()->with('error', 'Insufficient stock for ' . ($product->name ?? 'product'));
+            }
+        }
+
         $cartTotal = 0;
         foreach ($cart as $item) {
             $cartTotal += $item['price'] * $item['quantity'];
@@ -247,6 +201,8 @@ class DashboardController extends Controller
             ]);
 
             foreach ($cart as $productId => $item) {
+                $product = Product::with('stock')->find($productId);
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $productId,
@@ -255,10 +211,25 @@ class DashboardController extends Controller
                     'picked_status' => 'pending',
                 ]);
 
-                // Update stock
-                $product = Product::find($productId);
-                if ($product && $product->stock) {
-                    $product->stock->decrement('quantity', $item['quantity']);
+                StockMovement::create([
+                    'product_id' => $productId,
+                    'quantity_change' => -$item['quantity'],
+                    'previous_stock' => $product->stock->quantity,
+                    'new_stock' => $product->stock->quantity - $item['quantity'],
+                    'movement_type' => 'sold',
+                    'reference_type' => 'order',
+                    'reference_id' => $order->id,
+                    'performed_by' => $user->id,
+                    'performed_at' => now(),
+                    'notes' => 'Order placed'
+                ]);
+
+                // Update actual stock
+                $product->stock->quantity -= $item['quantity'];
+                $product->stock->save();
+
+                if ($product->stock->quantity <= $product->low_stock_threshold) {
+                    $this->createLowStockAlert($product, $product->stock->quantity);
                 }
             }
 
@@ -323,5 +294,20 @@ class DashboardController extends Controller
             DB::rollBack();
             return redirect()->back()->with('error', 'Error processing payment: ' . $e->getMessage());
         }
+    }
+
+    private function createLowStockAlert($product, $currentStock)
+    {
+        LowStockAlert::updateOrCreate(
+            [
+                'product_id' => $product->id,
+                'status' => 'new'
+            ],
+            [
+                'current_stock' => $currentStock,
+                'threshold' => $product->low_stock_threshold,
+                'status' => 'new'
+            ]
+        );
     }
 }

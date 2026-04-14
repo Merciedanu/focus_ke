@@ -124,10 +124,7 @@ return [
     ],
 
 
-    'aliases' => [
-        // ... existing aliases ...
-        'Helpers' => App\Helpers\Helpers::class,
-    ],
+    'aliases' => [],
 
 
 ];

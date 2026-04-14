@@ -11,12 +11,11 @@
         "php": "^8.2",
         "barryvdh/laravel-dompdf": "^3.1",
         "intervention/image": "^3.11",
-        "laravel/framework": "^11.0",
+        "laravel/framework": "^11.51",
         "laravel/legacy-factories": "^1.4",
         "laravel/sanctum": "^4.3",
         "laravel/scout": "^11.1",
         "laravel/slack-notification-channel": "^3.8",
-        "laravel/telescope": "^5.19",
         "laravel/tinker": "^2.9",
         "laravel/ui": "^4.6",
         "maatwebsite/excel": "^3.1",
@@ -27,8 +26,9 @@
         "spatie/laravel-sluggable": "^3.8"
     },
     "require-dev": {
-        "barryvdh/laravel-debugbar": "^4.1",
+        "barryvdh/laravel-ide-helper": "^3.7",
         "fakerphp/faker": "^1.23",
+        "filp/whoops": "^2.18",
         "larastan/larastan": "^3.9",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
@@ -44,7 +44,7 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/Helpers/Helpers.php"
+            "app/helpers.php"
         ]
     },
     "autoload-dev": {

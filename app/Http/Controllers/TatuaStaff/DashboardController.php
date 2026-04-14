@@ -14,22 +14,47 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Get TATUA products only
+        // Get all TATUA products with stock
         $products = Product::where('source', 'tatua')
             ->with('stock')
             ->orderBy('name')
             ->get();
 
-        // Stock statistics
+        // Calculate statistics from database
         $totalProducts = $products->count();
         $totalStock = $products->sum(function ($p) {
-            return $p->stock->quantity ?? 0;
+            return $p->stock ? $p->stock->quantity : 0;
         });
-        $lowStockCount = $products->filter(function ($p) {
-            return $p->stock && $p->stock->quantity <= ($p->low_stock_threshold ?? 5);
-        })->count();
 
-        // Pending pickups for TATUA items
+        // Low stock products (quantity between 1 and 5)
+        $lowStockProducts = $products->filter(function ($p) {
+            return $p->stock && $p->stock->quantity <= 5 && $p->stock->quantity > 0;
+        });
+
+        // Out of stock products (quantity = 0)
+        $outOfStockProducts = $products->filter(function ($p) {
+            return $p->stock && $p->stock->quantity <= 0;
+        });
+
+        // In stock products (quantity > 5)
+        $inStockProducts = $products->filter(function ($p) {
+            return $p->stock && $p->stock->quantity > 5;
+        });
+
+        $lowStockCount = $lowStockProducts->count();
+        $outOfStockCount = $outOfStockProducts->count();
+        $inStockCount = $inStockProducts->count();
+
+        // Get recent stock movements
+        $recentMovements = StockMovement::whereHas('product', function ($q) {
+            $q->where('source', 'tatua');
+        })
+            ->with('product')
+            ->orderBy('performed_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        // Get pending pickups
         $pendingPickups = OrderItem::whereHas('product', function ($q) {
             $q->where('source', 'tatua');
         })
@@ -43,6 +68,11 @@ class DashboardController extends Controller
             'totalProducts',
             'totalStock',
             'lowStockCount',
+            'outOfStockCount',
+            'inStockCount',
+            'lowStockProducts',
+            'outOfStockProducts',
+            'recentMovements',
             'pendingPickups'
         ));
     }
@@ -62,38 +92,97 @@ class DashboardController extends Controller
 
         try {
             if ($request->type === 'add') {
-                $stock->quantity += $request->quantity;
+                $newQuantity = $oldQuantity + $request->quantity;
                 $movementType = 'received';
-                $message = "Added {$request->quantity} units to stock.";
+                $message = "Added {$request->quantity} units. New stock: {$newQuantity}";
             } else {
                 if ($stock->quantity < $request->quantity) {
-                    return back()->with('error', 'Cannot reduce below current stock level.');
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Cannot reduce below current stock level.'
+                    ], 400);
                 }
-                $stock->quantity -= $request->quantity;
+                $newQuantity = $oldQuantity - $request->quantity;
                 $movementType = 'adjusted';
-                $message = "Removed {$request->quantity} units from stock.";
+                $message = "Removed {$request->quantity} units. New stock: {$newQuantity}";
             }
 
-            $stock->save();
+            $stock->update(['quantity' => $newQuantity]);
 
             StockMovement::create([
                 'product_id' => $product->id,
                 'quantity_change' => $request->type === 'add' ? $request->quantity : -$request->quantity,
                 'previous_stock' => $oldQuantity,
-                'new_stock' => $stock->quantity,
+                'new_stock' => $newQuantity,
                 'movement_type' => $movementType,
                 'reference_type' => 'adjustment',
+                'reference_id' => 0,
                 'performed_by' => Auth::id(),
                 'performed_at' => now(),
-                'notes' => $request->notes ?? 'Stock adjustment by TATUA staff'
+                'notes' => 'Stock adjustment by TATUA staff'
             ]);
 
             DB::commit();
-            return back()->with('success', $message);
+
+            // Get updated statistics after stock change
+            $updatedStats = $this->getUpdatedStats();
+
+            return response()->json([
+                'success' => true,
+                'message' => $message,
+                'new_stock' => $newQuantity,
+                'old_stock' => $oldQuantity,
+                'product_id' => $productId,
+                'is_low_stock' => $newQuantity <= 5 && $newQuantity > 0,
+                'is_out_of_stock' => $newQuantity <= 0,
+                'stats' => $updatedStats
+            ]);
         } catch (\Exception $e) {
             DB::rollback();
-            return back()->with('error', 'Failed to update stock.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update stock: ' . $e->getMessage()
+            ], 500);
         }
+    }
+
+    private function getUpdatedStats()
+    {
+        $products = Product::where('source', 'tatua')->with('stock')->get();
+
+        return [
+            'total_products' => $products->count(),
+            'total_stock' => $products->sum(function ($p) {
+                return $p->stock ? $p->stock->quantity : 0;
+            }),
+            'low_stock_count' => $products->filter(function ($p) {
+                return $p->stock && $p->stock->quantity <= 5 && $p->stock->quantity > 0;
+            })->count(),
+            'out_of_stock_count' => $products->filter(function ($p) {
+                return $p->stock && $p->stock->quantity <= 0;
+            })->count(),
+            'in_stock_count' => $products->filter(function ($p) {
+                return $p->stock && $p->stock->quantity > 5;
+            })->count()
+        ];
+    }
+
+    public function getLowStockCount()
+    {
+        $products = Product::where('source', 'tatua')->with('stock')->get();
+
+        return response()->json([
+            'low_stock_count' => $products->filter(function ($p) {
+                return $p->stock && $p->stock->quantity <= 5 && $p->stock->quantity > 0;
+            })->count(),
+            'out_of_stock_count' => $products->filter(function ($p) {
+                return $p->stock && $p->stock->quantity <= 0;
+            })->count(),
+            'total_stock' => $products->sum(function ($p) {
+                return $p->stock ? $p->stock->quantity : 0;
+            }),
+            'total_products' => $products->count()
+        ]);
     }
 
     public function confirmPickup($orderItemId)
@@ -101,7 +190,10 @@ class DashboardController extends Controller
         $orderItem = OrderItem::with('product')->findOrFail($orderItemId);
 
         if ($orderItem->product->source !== 'tatua') {
-            return back()->with('error', 'Invalid item for TATUA pickup.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid item for TATUA pickup.'
+            ], 400);
         }
 
         DB::beginTransaction();
@@ -114,10 +206,32 @@ class DashboardController extends Controller
             ]);
 
             DB::commit();
-            return back()->with('success', "Pickup confirmed for {$orderItem->product->name}");
+
+            return response()->json([
+                'success' => true,
+                'message' => "Pickup confirmed for {$orderItem->product->name}"
+            ]);
         } catch (\Exception $e) {
             DB::rollback();
-            return back()->with('error', 'Failed to confirm pickup.');
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to confirm pickup.'
+            ], 500);
         }
+    }
+
+    public function stockManagement()
+    {
+        $products = Product::where('source', 'tatua')->with('stock')->orderBy('name')->get();
+        return view('tatua-staff.stock.index', compact('products'));
+    }
+
+    public function pickups()
+    {
+        $pendingPickups = OrderItem::whereHas('product', function ($q) {
+            $q->where('source', 'tatua');
+        })->where('picked_status', 'pending')->with(['order.user', 'product'])->get();
+
+        return view('tatua-staff.pickups', compact('pendingPickups'));
     }
 }

@@ -6,8 +6,8 @@
 <div class="fade-in">
     <!-- Welcome Banner -->
     <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-8 mb-8 text-white">
-        <h1 class="text-3xl font-bold mb-2">Welcome back, {{ $user->first_name }}! 👋</h1>
-        <p class="text-orange-100">Manage your orders, browse products at associate prices.</p>
+        <h1 class="text-3xl font-bold mb-2">Welcome back, {{ auth()->user()->first_name }}! 👋</h1>
+        <p class="text-orange-100">Browse products at associate prices</p>
     </div>
 
     <!-- Stats Grid -->
@@ -17,7 +17,7 @@
                 <i class="fas fa-shopping-bag text-orange-500 text-2xl"></i>
             </div>
             <div class="mt-4">
-                <h3 class="text-2xl font-bold text-white">{{ $totalOrders }}</h3>
+                <h3 class="text-2xl font-bold text-white">{{ $totalOrders ?? 0 }}</h3>
                 <p class="text-gray-400 text-sm">Total Orders</p>
             </div>
         </div>
@@ -27,7 +27,7 @@
                 <i class="fas fa-coins text-orange-500 text-2xl"></i>
             </div>
             <div class="mt-4">
-                <h3 class="text-2xl font-bold text-white">KSh {{ number_format($totalSpent, 2) }}</h3>
+                <h3 class="text-2xl font-bold text-white">KSh {{ number_format($totalSpent ?? 0, 2) }}</h3>
                 <p class="text-gray-400 text-sm">Total Spent</p>
             </div>
         </div>
@@ -37,7 +37,7 @@
                 <i class="fas fa-clock text-yellow-500 text-2xl"></i>
             </div>
             <div class="mt-4">
-                <h3 class="text-2xl font-bold text-white">{{ $pendingOrders }}</h3>
+                <h3 class="text-2xl font-bold text-white">{{ $pendingOrders ?? 0 }}</h3>
                 <p class="text-gray-400 text-sm">Pending Orders</p>
             </div>
         </div>
@@ -47,8 +47,8 @@
                 <i class="fas fa-check-circle text-green-500 text-2xl"></i>
             </div>
             <div class="mt-4">
-                <h3 class="text-2xl font-bold text-white">{{ $deliveredOrders }}</h3>
-                <p class="text-gray-400 text-sm">Delivered</p>
+                <h3 class="text-2xl font-bold text-white">{{ $deliveredOrders ?? 0 }}</h3>
+                <p class="text-gray-400 text-sm">Delivered Orders</p>
             </div>
         </div>
     </div>
@@ -62,69 +62,103 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @if(isset($featuredProducts) && $featuredProducts->count() > 0)
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             @foreach($featuredProducts as $product)
-            <div class="product-card">
-                <div class="relative h-48 overflow-hidden bg-gray-800">
-                    @if($product->image)
-                    <img src="{{ asset('storage/' . $product->image) }}"
-                        alt="{{ $product->name }}"
-                        class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
-                    @else
-                    <div class="w-full h-full flex items-center justify-center">
-                        <i class="fas fa-image text-gray-600 text-5xl"></i>
-                    </div>
-                    @endif
+            @php
+            $totalStock = $product->stock_quantity ?? 0;
+            $displayPrice = $product->display_price ?? $product->associate_price;
 
-                    <div class="absolute top-2 right-2">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $product->stock_class }} bg-opacity-20">
-                            <i class="fas {{ $product->stock_status === 'in_stock' ? 'fa-check-circle' : ($product->stock_status === 'low_stock' ? 'fa-exclamation-triangle' : 'fa-times-circle') }} mr-1"></i>
-                            {{ $product->stock_text }}
-                        </span>
-                    </div>
-                </div>
-                <div class="p-4">
-                    <h3 class="text-lg font-bold text-white mb-2">{{ $product->name }}</h3>
-                    <p class="text-gray-400 text-sm mb-3">
-                        @php
-                        $description = $product->description ?? 'No description';
-                        echo strlen($description) > 80 ? substr($description, 0, 80) . '...' : $description;
-                        @endphp
-                    </p>
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="text-orange-500 font-bold text-xl">KSh {{ number_format($product->display_price, 2) }}</span>
-                            <p class="text-xs text-gray-500 mt-1">Stock: {{ $product->stock_quantity }}</p>
+            if ($totalStock <= 0) {
+                $stockClass='bg-red-500' ;
+                $stockIcon='fa-times-circle' ;
+                $stockText='Out of Stock' ;
+                } elseif ($totalStock <=5) {
+                $stockClass='bg-yellow-500' ;
+                $stockIcon='fa-exclamation-triangle' ;
+                $stockText='Low Stock' ;
+                } else {
+                $stockClass='bg-green-500' ;
+                $stockIcon='fa-check-circle' ;
+                $stockText='In Stock' ;
+                }
+
+                $description=$product->description ?? 'No description';
+                $shortDescription = strlen($description) > 80 ? substr($description, 0, 80) . '...' : $description;
+                @endphp
+                <div class="product-card group">
+                    <!-- Product Image -->
+                    <div class="relative h-56 overflow-hidden bg-gray-800">
+                        @if($product->image)
+                        <img src="{{ asset('storage/' . $product->image) }}"
+                            alt="{{ $product->name }}"
+                            class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-110">
+                        @else
+                        <div class="w-full h-full flex items-center justify-center bg-gray-800">
+                            <i class="fas fa-image text-gray-600 text-5xl"></i>
                         </div>
-                        <a href="{{ route('associate.products') }}" class="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-4 py-2 rounded-lg hover:scale-105 transition-transform">
-                            Shop Now
+                        @endif
+
+                        <!-- Stock Badge -->
+                        <div class="absolute top-2 right-2">
+                            <span class="stock-badge inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $stockClass }} bg-opacity-20">
+                                <i class="fas {{ $stockIcon }} mr-1"></i>
+                                <span class="stock-text">{{ $stockText }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="p-4">
+                        <h3 class="text-lg font-bold text-white mb-1 truncate">{{ $product->name }}</h3>
+                        <p class="text-gray-400 text-sm mb-3 line-clamp-2">{{ $shortDescription }}</p>
+
+                        <div class="mb-3">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <span class="text-orange-500 font-bold text-xl">{{ formatMoney($displayPrice) }}</span>
+                                </div>
+                                <span class="text-xs text-gray-500">
+                                    <i class="fas fa-box mr-1"></i>{{ $totalStock }} left
+                                </span>
+                            </div>
+                        </div>
+
+                        <a href="{{ route('associate.products') }}"
+                            class="block w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white px-4 py-2 rounded-lg text-center hover:scale-105 transition-transform">
+                            <i class="fas fa-shopping-cart mr-2"></i>Shop Now
                         </a>
                     </div>
                 </div>
-            </div>
-            @endforeach
+                @endforeach
         </div>
+        @else
+        <div class="text-center py-12">
+            <i class="fas fa-box-open text-gray-600 text-6xl mb-4"></i>
+            <p class="text-gray-400 text-lg">No products available</p>
+        </div>
+        @endif
     </div>
 
     <!-- Recent Orders -->
-    @if($recentOrders->count() > 0)
+    @if(isset($recentOrders) && $recentOrders->count() > 0)
     <div class="glass-card p-6">
         <h2 class="text-2xl font-bold text-white mb-4">Recent Orders</h2>
         <div class="space-y-3">
             @foreach($recentOrders as $order)
-            <div class="bg-gray-800/50 rounded-lg p-4 hover:bg-gray-800/70 transition">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="bg-gray-800/50 rounded-lg p-4">
+                <div class="flex justify-between items-center">
                     <div>
                         <p class="text-white font-semibold">Order #{{ $order->order_number }}</p>
                         <p class="text-gray-400 text-sm">{{ $order->created_at->format('M d, Y') }}</p>
-                        <p class="text-orange-500 font-bold mt-1">KSh {{ number_format($order->total_amount, 2) }}</p>
+                        <p class="text-orange-500 font-bold">KSh {{ number_format($order->total_amount, 2) }}</p>
                     </div>
                     <div class="text-right">
                         @php
                         $statusColors = [
                         'pending' => 'bg-yellow-500',
                         'approved' => 'bg-blue-500',
-                        'processing' => 'bg-orange-500',
+                        'processing' => 'bg-purple-500',
                         'ready_for_pickup' => 'bg-green-500',
                         'delivered' => 'bg-gray-500',
                         'cancelled' => 'bg-red-500'
@@ -135,7 +169,7 @@
                             {{ ucfirst(str_replace('_', ' ', $order->order_status)) }}
                         </span>
                         <div class="mt-2">
-                            <a href="{{ route('associate.orders.show', $order->id) }}" class="text-orange-500 text-sm hover:text-orange-400 transition">
+                            <a href="{{ route('associate.orders.show', $order->id) }}" class="text-orange-500 text-sm hover:text-orange-400">
                                 View Details <i class="fas fa-arrow-right ml-1"></i>
                             </a>
                         </div>
@@ -143,11 +177,6 @@
                 </div>
             </div>
             @endforeach
-        </div>
-        <div class="mt-4 text-center">
-            <a href="{{ route('associate.orders') }}" class="text-orange-500 hover:text-orange-400 transition">
-                View All Orders <i class="fas fa-arrow-right ml-2"></i>
-            </a>
         </div>
     </div>
     @endif
@@ -199,11 +228,14 @@
         backdrop-filter: blur(12px);
         border: 1px solid rgba(249, 115, 22, 0.2);
         border-radius: 1rem;
-        transition: all 0.3s ease;
+        padding: 1.5rem;
     }
 
-    .glass-card:hover {
-        border-color: rgba(249, 115, 22, 0.5);
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 </style>
 @endsection

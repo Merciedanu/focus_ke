@@ -21,15 +21,24 @@ class StockMovement extends Model
     ];
 
     protected $casts = [
-        'performed_at' => 'datetime'
+        'performed_at' => 'datetime',
+        'quantity_change' => 'integer',
+        'previous_stock' => 'integer',
+        'new_stock' => 'integer'
     ];
 
+    /**
+     * Get the product that owns this stock movement
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
-    public function performedBy(): BelongsTo
+    /**
+     * Get the user who performed this stock movement
+     */
+    public function performer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'performed_by');
     }

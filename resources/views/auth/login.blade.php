@@ -260,7 +260,7 @@
                         @enderror
                     </div>
 
-                    <!-- Remember Me Checkbox - FIXED -->
+                    <!-- Remember Me Checkbox -->
                     <div class="flex items-center justify-between mb-6 stagger-item stagger-4">
                         <label class="flex items-center cursor-pointer">
                             <input type="checkbox"
@@ -300,19 +300,28 @@
                 </div>
             </div>
 
-            <!-- RIGHT SIDE - PANEL -->
+            <!-- RIGHT SIDE - PANEL WITH LOGO -->
             <div class="w-1/2 bg-gradient-to-br from-orange-500 to-orange-700 flex flex-col justify-center items-center text-white p-10 relative overflow-hidden">
                 <div class="absolute inset-0 bg-black/20 animate-pulse"></div>
 
                 <div class="relative z-10 text-center">
+                    <!-- FOCUS Kenya Logo -->
+                    <?php
+                    $logoPath = public_path('images/logo.png');
+                    $logoUrl = asset('images/logo.png');
+                    ?>
+                    @if(file_exists($logoPath))
+                    <img src="{{ $logoUrl }}" alt="FOCUS Kenya Logo" class="w-32 h-32 object-contain mx-auto mb-6">
+                    @else
                     <div class="w-24 h-24 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6 animate-bounce">
                         <i class="fas fa-church text-5xl"></i>
                     </div>
+                    @endif
 
-                    <h2 class="text-4xl font-bold mb-4">FOCUS Kenya</h2>
+                    <h2 class="text-3xl font-bold mb-4">FOCUS Kenya</h2>
 
                     <p class="text-white/80 text-sm mb-8 max-w-xs mx-auto">
-                        Join thousands of students transforming their campuses through faith and leadership.
+                        Equipping the Next Generation Through Faith & Knowledge
                     </p>
 
                     <div class="space-y-3">

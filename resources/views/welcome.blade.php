@@ -8,830 +8,539 @@
     <title>FOCUS Kenya - Equipping the Next Generation Through Faith & Knowledge</title>
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
-
-    <!-- Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Styles -->
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
     <style>
-        /* ! tailwindcss v3.4.1 | MIT License | https://tailwindcss.com */
-        *,
-        ::after,
-        ::before {
+        * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
-            border-width: 0;
-            border-style: solid;
-            border-color: #e5e7eb
-        }
-
-        ::after,
-        ::before {
-            --tw-content: ''
-        }
-
-        html {
-            line-height: 1.5;
-            -webkit-text-size-adjust: 100%;
-            -moz-tab-size: 4;
-            tab-size: 4;
-            font-family: Figtree, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
-            font-feature-settings: normal;
-            font-variation-settings: normal;
-            -webkit-tap-highlight-color: transparent
         }
 
         body {
-            margin: 0;
-            line-height: inherit
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
         }
 
-        /* Custom Theme Colors */
-        :root {
-            --primary-dark: #0f172a;
-            --primary: #1e3a8a;
-            --primary-light: #3b82f6;
-            --accent: #f97316;
-            --accent-dark: #ea580c;
-            --accent-light: #fdba74;
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        /* Custom Styles */
-        .gradient-bg {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        /* Glass Morphism Effects */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
         }
 
-        .hover-scale {
-            transition: transform 0.3s ease;
-        }
-
-        .hover-scale:hover {
+        .glass-card:hover {
+            border-color: rgba(249, 115, 22, 0.5);
             transform: translateY(-5px);
         }
 
-        .bg-primary-100 {
-            background-color: rgba(30, 58, 138, 0.1);
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+            transition: all 0.3s ease;
         }
 
-        .bg-accent-500 {
-            background-color: #f97316;
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(249, 115, 22, 0.4);
         }
 
-        .hover\:bg-accent-600:hover {
-            background-color: #ea580c;
+        .btn-outline {
+            border: 2px solid #f97316;
+            background: transparent;
+            transition: all 0.3s ease;
         }
 
-        .text-accent-500 {
-            color: #f97316;
+        .btn-outline:hover {
+            background: rgba(249, 115, 22, 0.1);
+            transform: translateY(-2px);
         }
 
-        .hover\:text-accent-600:hover {
-            color: #ea580c;
+        /* Product Card */
+        .product-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .text-primary-600 {
-            color: #1e3a8a;
+        .product-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(249, 115, 22, 0.6);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.3);
         }
 
-        .hover\:text-primary-600:hover {
-            color: #1e3a8a;
+        /* Stats Counter */
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
-        .border-accent-500 {
-            border-color: #f97316;
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #f97316 0%, #fb923c 50%, #fed7aa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
-        .ring-accent-500 {
-            --tw-ring-color: #f97316;
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
         }
 
-        .focus-visible\:ring-accent-500:focus-visible {
-            --tw-ring-opacity: 1;
-            --tw-ring-color: rgb(249 115 22 / var(--tw-ring-opacity));
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
         }
-    </style>
 
-    <style>
-        .absolute {
-            position: absolute
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            border-radius: 10px;
         }
 
-        .relative {
-            position: relative
-        }
-
-        .inset-0 {
-            inset: 0px
-        }
-
-        .top-0 {
-            top: 0px
-        }
-
-        .top-2 {
-            top: 0.5rem
-        }
-
-        .left-2 {
-            left: 0.5rem
-        }
-
-        .mx-auto {
-            margin-left: auto;
-            margin-right: auto
-        }
-
-        .mt-2 {
-            margin-top: 0.5rem
-        }
-
-        .mt-4 {
-            margin-top: 1rem
-        }
-
-        .mt-6 {
-            margin-top: 1.5rem
-        }
-
-        .mt-8 {
-            margin-top: 2rem
-        }
-
-        .mb-2 {
-            margin-bottom: 0.5rem
-        }
-
-        .mb-4 {
-            margin-bottom: 1rem
-        }
-
-        .mb-8 {
-            margin-bottom: 2rem
-        }
-
-        .mb-12 {
-            margin-bottom: 3rem
-        }
-
-        .ml-1 {
-            margin-left: 0.25rem
-        }
-
-        .ml-2 {
-            margin-left: 0.5rem
-        }
-
-        .mr-2 {
-            margin-right: 0.5rem
-        }
-
-        .block {
-            display: block
-        }
-
-        .inline-flex {
-            display: inline-flex
-        }
-
-        .grid {
-            display: grid
-        }
-
-        .hidden {
-            display: none
-        }
-
-        .h-full {
-            height: 100%
-        }
-
-        .min-h-screen {
-            min-height: 100vh
-        }
-
-        .w-full {
-            width: 100%
-        }
-
-        .max-w-7xl {
-            max-width: 80rem
-        }
-
-        .max-w-md {
-            max-width: 28rem
-        }
-
-        .max-w-3xl {
-            max-width: 48rem
-        }
-
-        .flex-1 {
-            flex: 1 1 0%
-        }
-
-        .transform {
-            transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
-        }
-
-        .grid-cols-1 {
-            grid-template-columns: repeat(1, minmax(0, 1fr))
-        }
-
-        .flex-col {
-            flex-direction: column
-        }
-
-        .items-center {
-            align-items: center
-        }
-
-        .justify-center {
-            justify-content: center
-        }
-
-        .justify-between {
-            justify-content: space-between
-        }
-
-        .gap-6 {
-            gap: 1.5rem
-        }
-
-        .gap-8 {
-            gap: 2rem
-        }
-
-        .space-x-4> :not([hidden])~ :not([hidden]) {
-            --tw-space-x-reverse: 0;
-            margin-right: calc(1rem * var(--tw-space-x-reverse));
-            margin-left: calc(1rem * calc(1 - var(--tw-space-x-reverse)))
-        }
-
-        .overflow-hidden {
-            overflow: hidden
-        }
-
-        .rounded-full {
-            border-radius: 9999px
-        }
-
-        .rounded-lg {
-            border-radius: 0.5rem
-        }
-
-        .rounded-md {
-            border-radius: 0.375rem
-        }
-
-        .border {
-            border-width: 1px
-        }
-
-        .border-transparent {
-            border-color: transparent
-        }
-
-        .border-white {
-            --tw-border-opacity: 1;
-            border-color: rgb(255 255 255 / var(--tw-border-opacity))
-        }
-
-        .bg-accent-500 {
-            background-color: #f97316;
-        }
-
-        .bg-gray-50 {
-            --tw-bg-opacity: 1;
-            background-color: rgb(249 250 251 / var(--tw-bg-opacity))
-        }
-
-        .bg-gray-200 {
-            --tw-bg-opacity: 1;
-            background-color: rgb(229 231 235 / var(--tw-bg-opacity))
-        }
-
-        .bg-primary-100 {
-            background-color: rgba(30, 58, 138, 0.1);
-        }
-
-        .bg-primary-600 {
-            --tw-bg-opacity: 1;
-            background-color: rgb(30 58 138 / var(--tw-bg-opacity))
-        }
-
-        .bg-white {
-            --tw-bg-opacity: 1;
-            background-color: rgb(255 255 255 / var(--tw-bg-opacity))
-        }
-
-        .object-cover {
-            object-fit: cover
-        }
-
-        .p-3 {
-            padding: 0.75rem
-        }
-
-        .p-4 {
-            padding: 1rem
-        }
-
-        .p-6 {
-            padding: 1.5rem
-        }
-
-        .px-4 {
-            padding-left: 1rem;
-            padding-right: 1rem
-        }
-
-        .px-6 {
-            padding-left: 1.5rem;
-            padding-right: 1.5rem
-        }
-
-        .py-2 {
-            padding-top: 0.5rem;
-            padding-bottom: 0.5rem
-        }
-
-        .py-3 {
-            padding-top: 0.75rem;
-            padding-bottom: 0.75rem
-        }
-
-        .py-16 {
-            padding-top: 4rem;
-            padding-bottom: 4rem
-        }
-
-        .py-24 {
-            padding-top: 6rem;
-            padding-bottom: 6rem
-        }
-
-        .text-center {
-            text-align: center
-        }
-
-        .text-2xl {
-            font-size: 1.5rem;
-            line-height: 2rem
-        }
-
-        .text-3xl {
-            font-size: 1.875rem;
-            line-height: 2.25rem
-        }
-
-        .text-4xl {
-            font-size: 2.25rem;
-            line-height: 2.5rem
-        }
-
-        .text-base {
-            font-size: 1rem;
-            line-height: 1.5rem
-        }
-
-        .text-lg {
-            font-size: 1.125rem;
-            line-height: 1.75rem
-        }
-
-        .text-sm {
-            font-size: 0.875rem;
-            line-height: 1.25rem
-        }
-
-        .text-xl {
-            font-size: 1.25rem;
-            line-height: 1.75rem
-        }
-
-        .font-bold {
-            font-weight: 700
-        }
-
-        .font-extrabold {
-            font-weight: 800
-        }
-
-        .font-medium {
-            font-weight: 500
-        }
-
-        .font-semibold {
-            font-weight: 600
-        }
-
-        .tracking-tight {
-            letter-spacing: -0.025em
-        }
-
-        .text-accent-500 {
-            color: #f97316;
-        }
-
-        .text-gray-200 {
-            --tw-text-opacity: 1;
-            color: rgb(229 231 235 / var(--tw-text-opacity))
-        }
-
-        .text-gray-300 {
-            --tw-text-opacity: 1;
-            color: rgb(209 213 219 / var(--tw-text-opacity))
-        }
-
-        .text-gray-600 {
-            --tw-text-opacity: 1;
-            color: rgb(75 85 99 / var(--tw-text-opacity))
-        }
-
-        .text-gray-700 {
-            --tw-text-opacity: 1;
-            color: rgb(55 65 81 / var(--tw-text-opacity))
-        }
-
-        .text-gray-900 {
-            --tw-text-opacity: 1;
-            color: rgb(17 24 39 / var(--tw-text-opacity))
-        }
-
-        .text-primary-600 {
-            color: #1e3a8a;
-        }
-
-        .text-white {
-            --tw-text-opacity: 1;
-            color: rgb(255 255 255 / var(--tw-text-opacity))
-        }
-
-        .shadow-md {
-            --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
-            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
-        }
-
-        .transition {
-            transition-property: color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;
-            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;
-            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-            transition-duration: 150ms
-        }
-
-        .duration-300 {
-            transition-duration: 300ms
-        }
-
-        .hover\:scale-110:hover {
-            --tw-scale-x: 1.1;
-            --tw-scale-y: 1.1;
-            transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))
-        }
-
-        .hover\:bg-accent-600:hover {
-            background-color: #ea580c;
-        }
-
-        .hover\:bg-gray-100:hover {
-            --tw-bg-opacity: 1;
-            background-color: rgb(243 244 246 / var(--tw-bg-opacity))
-        }
-
-        .hover\:bg-white:hover {
-            --tw-bg-opacity: 1;
-            background-color: rgb(255 255 255 / var(--tw-bg-opacity))
-        }
-
-        .hover\:text-accent-600:hover {
-            color: #ea580c;
-        }
-
-        .hover\:text-primary-600:hover {
-            color: #1e3a8a;
-        }
-
-        .focus\:outline-none:focus {
-            outline: 2px solid transparent;
-            outline-offset: 2px
-        }
-
-        .focus-visible\:ring-1:focus-visible {
-            --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-            --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
-            box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)
-        }
-
-        .focus-visible\:ring-accent-500:focus-visible {
-            --tw-ring-opacity: 1;
-            --tw-ring-color: rgb(249 115 22 / var(--tw-ring-opacity))
-        }
-
-        @media (min-width: 640px) {
-            .sm\:grid-cols-2 {
-                grid-template-columns: repeat(2, minmax(0, 1fr))
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
             }
 
-            .sm\:px-6 {
-                padding-left: 1.5rem;
-                padding-right: 1.5rem
-            }
-
-            .sm\:text-5xl {
-                font-size: 3rem;
-                line-height: 1
-            }
-
-            .sm\:text-lg {
-                font-size: 1.125rem;
-                line-height: 1.75rem
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
 
-        @media (min-width: 768px) {
-            .md\:mt-8 {
-                margin-top: 2rem
+        .fade-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        @keyframes floatBg {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
             }
 
-            .md\:grid-cols-3 {
-                grid-template-columns: repeat(3, minmax(0, 1fr))
+            10% {
+                opacity: 0.3;
             }
 
-            .md\:text-6xl {
-                font-size: 3.75rem;
-                line-height: 1
+            90% {
+                opacity: 0.3;
             }
 
-            .md\:text-xl {
-                font-size: 1.25rem;
-                line-height: 1.75rem
-            }
-
-            .md\:text-lg {
-                font-size: 1.125rem;
-                line-height: 1.75rem
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
             }
         }
 
-        @media (min-width: 1024px) {
-            .lg\:grid-cols-4 {
-                grid-template-columns: repeat(4, minmax(0, 1fr))
-            }
+        .particle {
+            position: absolute;
+            background: rgba(249, 115, 22, 0.1);
+            border-radius: 50%;
+            animation: floatBg 20s infinite linear;
+        }
 
-            .lg\:px-8 {
-                padding-left: 2rem;
-                padding-right: 2rem
-            }
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
         }
     </style>
 </head>
 
-<body class="font-sans antialiased">
-    <div class="bg-gray-50 text-black/50 dark:bg-black dark:text-white/50">
-        <div class="relative min-h-screen flex flex-col items-center justify-center selection:bg-[#FF2D20] selection:text-white">
-            <div class="relative w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-                <!-- Navigation -->
-                <header class="grid grid-cols-2 items-center gap-2 py-10 lg:grid-cols-3">
-                    <div class="flex lg:justify-center lg:col-start-2">
-                        <div class="flex items-center space-x-2">
-                            <i class="fas fa-cross text-accent-500 text-3xl"></i>
-                            <span class="font-bold text-2xl tracking-tight text-white dark:text-white">FOCUS Kenya</span>
-                        </div>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        @for($i = 0; $i < 20; $i++)
+            <div class="particle" style="
+            width: {{ rand(50, 200) }}px;
+            height: {{ rand(50, 200) }}px;
+            left: {{ rand(0, 100) }}%;
+            animation-duration: {{ rand(15, 30) }}s;
+            animation-delay: {{ rand(0, 15) }}s;
+        ">
+    </div>
+    @endfor
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#0f172a]/80 backdrop-blur-md border-b border-orange-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-cross text-white text-xl"></i>
                     </div>
-
-                    @if (Route::has('login'))
-                    <nav class="-mx-3 flex flex-1 justify-end">
-                        @auth
-                        <a href="{{ route(auth()->user()->user_type . '.dashboard') }}"
-                            class="rounded-md px-3 py-2 text-white ring-1 ring-transparent transition hover:text-white/70 focus:outline-none focus-visible:ring-accent-500 dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
-                            Dashboard
-                        </a>
-                        @else
-                        <a href="{{ route('login') }}"
-                            class="rounded-md px-3 py-2 text-white ring-1 ring-transparent transition hover:text-white/70 focus:outline-none focus-visible:ring-accent-500 dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
-                            Log in
-                        </a>
-
-                        <a href="{{ route('register.student') }}"
-                            class="rounded-md px-3 py-2 text-white ring-1 ring-transparent transition hover:text-white/70 focus:outline-none focus-visible:ring-accent-500 dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
-                            Register
-                        </a>
-                        @endauth
-                    </nav>
-                    @endif
-                </header>
-
-                <!-- Hero Section -->
-                <div class="gradient-bg rounded-2xl overflow-hidden mb-16">
-                    <div class="max-w-7xl mx-auto px-4 py-24 sm:px-6 lg:px-8">
-                        <div class="text-center">
-                            <h1 class="text-4xl tracking-tight font-extrabold text-white sm:text-5xl md:text-6xl">
-                                <span class="block">Equipping the Next Generation</span>
-                                <span class="block text-accent-500">Through Faith & Knowledge</span>
-                            </h1>
-                            <p class="mt-6 max-w-md mx-auto text-base text-gray-200 sm:text-lg md:mt-8 md:text-xl md:max-w-3xl">
-                                Discover quality Christian literature and branded merchandise designed to inspire, equip, and empower students and associates across Kenya.
-                            </p>
-                            <div class="mt-8 flex justify-center space-x-4">
-                                <a href="{{ route('products.index') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-accent-500 hover:bg-accent-600 transition md:text-lg">
-                                    Shop Now
-                                    <i class="fas fa-arrow-right ml-2"></i>
-                                </a>
-                                <a href="{{ route('register.student') }}" class="inline-flex items-center px-6 py-3 border border-white text-base font-medium rounded-md text-white hover:bg-white hover:text-primary-600 transition md:text-lg">
-                                    Join as Student
-                                    <i class="fas fa-graduation-cap ml-2"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+                    <span class="text-white font-bold text-xl">FOCUS Kenya</span>
                 </div>
 
-                <!-- Features Section -->
-                <div class="py-16">
-                    <div class="text-center mb-12">
-                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Why Choose FOCUS Kenya?</h2>
-                        <p class="mt-4 text-lg text-gray-600 dark:text-white/70">We're committed to serving the Christian community with excellence</p>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div class="text-center p-6 bg-white dark:bg-zinc-900 rounded-lg shadow-md">
-                            <div class="inline-flex items-center justify-center p-3 bg-primary-100 dark:bg-primary-900/20 rounded-full mb-4">
-                                <i class="fas fa-book-open text-3xl text-primary-600 dark:text-accent-500"></i>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Quality Literature</h3>
-                            <p class="text-gray-600 dark:text-white/70">Curated selection of Bibles, devotionals, and Christian books from trusted publishers</p>
-                        </div>
-
-                        <div class="text-center p-6 bg-white dark:bg-zinc-900 rounded-lg shadow-md">
-                            <div class="inline-flex items-center justify-center p-3 bg-primary-100 dark:bg-primary-900/20 rounded-full mb-4">
-                                <i class="fas fa-tshirt text-3xl text-primary-600 dark:text-accent-500"></i>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Branded Merchandise</h3>
-                            <p class="text-gray-600 dark:text-white/70">High-quality T-shirts, hoodies, caps, and more with FOCUS branding</p>
-                        </div>
-
-                        <div class="text-center p-6 bg-white dark:bg-zinc-900 rounded-lg shadow-md">
-                            <div class="inline-flex items-center justify-center p-3 bg-primary-100 dark:bg-primary-900/20 rounded-full mb-4">
-                                <i class="fas fa-hand-holding-usd text-3xl text-primary-600 dark:text-accent-500"></i>
-                            </div>
-                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Lipa Mdogo Mdogo</h3>
-                            <p class="text-gray-600 dark:text-white/70">Students can pay in installments - pay 50% to receive items with STEM/CMF approval</p>
-                        </div>
-                    </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-gray-300 hover:text-orange-500 transition">Home</a>
+                    <a href="#products" class="text-gray-300 hover:text-orange-500 transition">Products</a>
+                    <a href="#tatua" class="text-gray-300 hover:text-orange-500 transition">TATUA</a>
+                    <a href="#bookstalls" class="text-gray-300 hover:text-orange-500 transition">Bookstalls</a>
                 </div>
 
-                <!-- Featured Products -->
-                <div class="py-16">
-                    <div class="flex justify-between items-center mb-8">
-                        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Featured Products</h2>
-                        <a href="{{ route('products.index') }}" class="text-accent-500 hover:text-accent-600 font-semibold">
-                            View All <i class="fas fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        @foreach($featuredProducts as $product)
-                        <div class="group relative bg-white dark:bg-zinc-900 rounded-lg shadow-md overflow-hidden hover-scale transition-all">
-                            <div class="aspect-square w-full overflow-hidden bg-gray-200 dark:bg-zinc-800">
-                                @if($product->image)
-                                <img src="{{ Storage::url($product->image) }}"
-                                    alt="{{ $product->name }}"
-                                    class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-300">
-                                @else
-                                <div class="h-full w-full flex items-center justify-center">
-                                    <i class="fas fa-image text-4xl text-gray-400"></i>
-                                </div>
-                                @endif
-                                <div class="absolute top-2 left-2">
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full {{ $product->source === 'tatua' ? 'bg-primary-600' : 'bg-accent-500' }} text-white">
-                                        {{ $product->source === 'tatua' ? 'TATUA' : 'Bookstalls' }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="p-4">
-                                <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                                    <a href="{{ route('products.show', $product->id) }}">
-                                        <span aria-hidden="true" class="absolute inset-0"></span>
-                                        {{ $product->name }}
-                                    </a>
-                                </h3>
-                                @php
-                                $price = $product->getPrice(auth()->check() ? auth()->user()->user_type : 'student');
-                                @endphp
-                                <p class="text-lg font-bold text-primary-600 dark:text-accent-500">KSh {{ number_format($price, 2) }}</p>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
+                <div class="flex items-center space-x-4">
+                    @auth
+                    <a href="{{ route(auth()->user()->user_type . '.dashboard') }}"
+                        class="btn-primary px-5 py-2 rounded-lg text-white font-semibold">
+                        Dashboard
+                    </a>
+                    @else
+                    <a href="{{ route('login') }}" class="text-gray-300 hover:text-white transition">Log in</a>
+                    <a href="{{ route('register.student') }}" class="btn-primary px-5 py-2 rounded-lg text-white font-semibold">
+                        Register
+                    </a>
+                    @endauth
                 </div>
-
-                <!-- TATUA Section -->
-                <div class="py-16">
-                    <div class="flex justify-between items-center mb-8">
-                        <div>
-                            <h2 class="text-3xl font-bold text-gray-900 dark:text-white">TATUA Merchandise</h2>
-                            <p class="mt-2 text-gray-600 dark:text-white/70">Premium quality apparel and accessories with FOCUS branding</p>
-                        </div>
-                        <a href="{{ route('products.index', ['source' => 'tatua']) }}" class="text-accent-500 hover:text-accent-600 font-semibold">
-                            View All <i class="fas fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        @foreach($tatuaProducts as $product)
-                        <div class="group relative bg-white dark:bg-zinc-900 rounded-lg shadow-md overflow-hidden hover-scale transition-all">
-                            <div class="aspect-square w-full overflow-hidden bg-gray-200 dark:bg-zinc-800">
-                                @if($product->image)
-                                <img src="{{ Storage::url($product->image) }}"
-                                    alt="{{ $product->name }}"
-                                    class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-300">
-                                @else
-                                <div class="h-full w-full flex items-center justify-center">
-                                    <i class="fas fa-image text-4xl text-gray-400"></i>
-                                </div>
-                                @endif
-                            </div>
-                            <div class="p-4">
-                                <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                                    <a href="{{ route('products.show', $product->id) }}">
-                                        <span aria-hidden="true" class="absolute inset-0"></span>
-                                        {{ $product->name }}
-                                    </a>
-                                </h3>
-                                @php
-                                $price = $product->getPrice(auth()->check() ? auth()->user()->user_type : 'student');
-                                @endphp
-                                <p class="text-lg font-bold text-primary-600 dark:text-accent-500">KSh {{ number_format($price, 2) }}</p>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Bookstalls Section -->
-                <div class="py-16">
-                    <div class="flex justify-between items-center mb-8">
-                        <div>
-                            <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Bookstalls Collection</h2>
-                            <p class="mt-2 text-gray-600 dark:text-white/70">Nourish your faith with our curated selection of Christian literature</p>
-                        </div>
-                        <a href="{{ route('products.index', ['source' => 'bookstalls']) }}" class="text-accent-500 hover:text-accent-600 font-semibold">
-                            View All <i class="fas fa-arrow-right ml-1"></i>
-                        </a>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        @foreach($bookstallsProducts as $product)
-                        <div class="group relative bg-white dark:bg-zinc-900 rounded-lg shadow-md overflow-hidden hover-scale transition-all">
-                            <div class="aspect-square w-full overflow-hidden bg-gray-200 dark:bg-zinc-800">
-                                @if($product->image)
-                                <img src="{{ Storage::url($product->image) }}"
-                                    alt="{{ $product->name }}"
-                                    class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-300">
-                                @else
-                                <div class="h-full w-full flex items-center justify-center">
-                                    <i class="fas fa-image text-4xl text-gray-400"></i>
-                                </div>
-                                @endif
-                            </div>
-                            <div class="p-4">
-                                <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                                    <a href="{{ route('products.show', $product->id) }}">
-                                        <span aria-hidden="true" class="absolute inset-0"></span>
-                                        {{ $product->name }}
-                                    </a>
-                                </h3>
-                                @php
-                                $price = $product->getPrice(auth()->check() ? auth()->user()->user_type : 'student');
-                                @endphp
-                                <p class="text-lg font-bold text-primary-600 dark:text-accent-500">KSh {{ number_format($price, 2) }}</p>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Call to Action -->
-                <div class="gradient-bg rounded-2xl py-16 mb-16">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                        <h2 class="text-3xl font-bold text-white mb-4">Ready to Grow Your Faith?</h2>
-                        <p class="text-xl text-gray-200 mb-8">Join thousands of students and associates across Kenya</p>
-                        <div class="flex justify-center space-x-4">
-                            <a href="{{ route('register.student') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-primary-600 bg-white hover:bg-gray-100 transition">
-                                <i class="fas fa-graduation-cap mr-2"></i> Register as Student
-                            </a>
-                            <a href="{{ route('register.associate') }}" class="inline-flex items-center px-6 py-3 border border-white text-base font-medium rounded-md text-white hover:bg-white hover:text-primary-600 transition">
-                                <i class="fas fa-briefcase mr-2"></i> Join as Associate
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <footer class="py-16 text-center text-sm text-black dark:text-white/70">
-                    FOCUS Kenya © {{ date('Y') }} - Equipping the Next Generation Through Faith & Knowledge
-                </footer>
             </div>
         </div>
-    </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="text-center" data-aos="fade-up">
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 mb-6">
+                    <i class="fas fa-cross text-orange-500 text-xs mr-2"></i>
+                    <span class="text-orange-400 text-sm">Since 2024</span>
+                </div>
+
+                <h1 class="text-5xl md:text-7xl font-bold text-white mb-6">
+                    Equipping the Next
+                    <span class="gradient-text">Generation</span>
+                </h1>
+
+                <p class="text-xl text-gray-300 max-w-2xl mx-auto mb-10">
+                    Discover quality Christian literature and branded merchandise designed to inspire,
+                    equip, and empower students and associates across Kenya.
+                </p>
+
+                <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="{{ route('products.index') }}" class="btn-primary px-8 py-3 rounded-lg text-white font-semibold inline-flex items-center justify-center">
+                        Shop Now <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                    <a href="{{ route('register.student') }}" class="btn-outline px-8 py-3 rounded-lg text-orange-500 font-semibold inline-flex items-center justify-center">
+                        Join as Student <i class="fas fa-graduation-cap ml-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-card p-6 text-center">
+                    <i class="fas fa-store text-orange-500 text-3xl mb-3"></i>
+                    <h3 class="stat-number mb-1">{{ $stats['products'] }}</h3>
+                    <p class="text-gray-400 text-sm">Products</p>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <i class="fas fa-users text-orange-500 text-3xl mb-3"></i>
+                    <h3 class="stat-number mb-1">{{ number_format($stats['students']) }}</h3>
+                    <p class="text-gray-400 text-sm">Students</p>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <i class="fas fa-university text-orange-500 text-3xl mb-3"></i>
+                    <h3 class="stat-number mb-1">{{ $stats['campuses'] }}</h3>
+                    <p class="text-gray-400 text-sm">Campuses</p>
+                </div>
+                <div class="glass-card p-6 text-center">
+                    <i class="fas fa-shopping-cart text-orange-500 text-3xl mb-3"></i>
+                    <h3 class="stat-number mb-1">{{ number_format($stats['orders']) }}</h3>
+                    <p class="text-gray-400 text-sm">Orders</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12" data-aos="fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Why Choose FOCUS Kenya?</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">We're committed to serving the Christian community with excellence</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-card p-8 text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-20 h-20 bg-orange-500/20 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i class="fas fa-book-open text-orange-500 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Quality Literature</h3>
+                    <p class="text-gray-400">Curated selection of Bibles, devotionals, and Christian books from trusted publishers</p>
+                </div>
+
+                <div class="glass-card p-8 text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-20 h-20 bg-orange-500/20 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i class="fas fa-tshirt text-orange-500 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Branded Merchandise</h3>
+                    <p class="text-gray-400">High-quality T-shirts, hoodies, caps, and more with FOCUS branding</p>
+                </div>
+
+                <div class="glass-card p-8 text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-20 h-20 bg-orange-500/20 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <i class="fas fa-hand-holding-usd text-orange-500 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Lipa Mdogo Mdogo</h3>
+                    <p class="text-gray-400">Students pay in installments - 50% to receive items with STEM/CMF approval</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section id="products" class="py-20 bg-black/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-12" data-aos="fade-up">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">Featured Products</h2>
+                    <p class="text-gray-400">Discover our most popular items</p>
+                </div>
+                <a href="{{ route('products.index') }}" class="text-orange-500 hover:text-orange-400 font-semibold inline-flex items-center">
+                    View All <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($featuredProducts as $product)
+                @php
+                $desc = $product->description ?? 'No description available';
+                $shortDesc = strlen($desc) > 60 ? substr($desc, 0, 60) . '...' : $desc;
+                @endphp
+                <div class="product-card" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
+                    <div class="relative h-64 overflow-hidden">
+                        @if($product->image)
+                        <img src="{{ asset('storage/' . $product->image) }}"
+                            alt="{{ $product->name }}"
+                            class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                        @else
+                        <div class="w-full h-full flex items-center justify-center bg-gray-800">
+                            <i class="fas fa-image text-gray-600 text-5xl"></i>
+                        </div>
+                        @endif
+                        <div class="absolute top-3 left-3">
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full {{ $product->source === 'tatua' ? 'bg-blue-600' : 'bg-orange-600' }} text-white">
+                                {{ $product->source === 'tatua' ? 'TATUA' : 'Bookstalls' }}
+                            </span>
+                        </div>
+                        @if($product->stock_quantity <= 5 && $product->stock_quantity > 0)
+                            <div class="absolute top-3 right-3">
+                                <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-500 text-white">
+                                    Low Stock
+                                </span>
+                            </div>
+                            @endif
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-bold text-white mb-2">{{ $product->name }}</h3>
+                        <p class="text-gray-400 text-sm mb-3">{{ $shortDesc }}</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-orange-500 font-bold text-xl">KSh {{ number_format($product->display_price, 2) }}</span>
+                                <p class="text-xs text-gray-500 mt-1">Stock: {{ $product->stock_quantity }}</p>
+                            </div>
+                            <a href="{{ route('products.show', $product->id) }}" class="btn-primary px-4 py-2 rounded-lg text-white text-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- TATUA Section -->
+    <section id="tatua" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-12" data-aos="fade-up">
+                <div>
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-blue-500/20 border border-blue-500/30 mb-4">
+                        <i class="fas fa-tshirt text-blue-400 text-xs mr-2"></i>
+                        <span class="text-blue-400 text-sm">Premium Merchandise</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">TATUA Collection</h2>
+                    <p class="text-gray-400">Premium quality apparel and accessories with FOCUS branding</p>
+                </div>
+                <a href="{{ route('products.index', ['source' => 'tatua']) }}" class="text-orange-500 hover:text-orange-400 font-semibold inline-flex items-center">
+                    View All <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($tatuaProducts as $product)
+                @php
+                $desc = $product->description ?? 'No description available';
+                $shortDesc = strlen($desc) > 60 ? substr($desc, 0, 60) . '...' : $desc;
+                @endphp
+                <div class="product-card" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
+                    <div class="relative h-64 overflow-hidden">
+                        @if($product->image)
+                        <img src="{{ asset('storage/' . $product->image) }}"
+                            alt="{{ $product->name }}"
+                            class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                        @else
+                        <div class="w-full h-full flex items-center justify-center bg-gray-800">
+                            <i class="fas fa-tshirt text-gray-600 text-5xl"></i>
+                        </div>
+                        @endif
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-bold text-white mb-2">{{ $product->name }}</h3>
+                        <p class="text-gray-400 text-sm mb-3">{{ $shortDesc }}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-orange-500 font-bold text-xl">KSh {{ number_format($product->display_price, 2) }}</span>
+                            <a href="{{ route('products.show', $product->id) }}" class="btn-primary px-4 py-2 rounded-lg text-white text-sm">
+                                Shop Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- Bookstalls Section -->
+    <section id="bookstalls" class="py-20 bg-black/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-12" data-aos="fade-up">
+                <div>
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 mb-4">
+                        <i class="fas fa-book text-orange-400 text-xs mr-2"></i>
+                        <span class="text-orange-400 text-sm">Christian Literature</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">Bookstalls Collection</h2>
+                    <p class="text-gray-400">Nourish your faith with our curated selection of Christian literature</p>
+                </div>
+                <a href="{{ route('products.index', ['source' => 'bookstalls']) }}" class="text-orange-500 hover:text-orange-400 font-semibold inline-flex items-center">
+                    View All <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($bookstallsProducts as $product)
+                @php
+                $desc = $product->description ?? 'No description available';
+                $shortDesc = strlen($desc) > 60 ? substr($desc, 0, 60) . '...' : $desc;
+                @endphp
+                <div class="product-card" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
+                    <div class="relative h-64 overflow-hidden">
+                        @if($product->image)
+                        <img src="{{ asset('storage/' . $product->image) }}"
+                            alt="{{ $product->name }}"
+                            class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+                        @else
+                        <div class="w-full h-full flex items-center justify-center bg-gray-800">
+                            <i class="fas fa-book text-gray-600 text-5xl"></i>
+                        </div>
+                        @endif
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-lg font-bold text-white mb-2">{{ $product->name }}</h3>
+                        <p class="text-gray-400 text-sm mb-3">{{ $shortDesc }}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-orange-500 font-bold text-xl">KSh {{ number_format($product->display_price, 2) }}</span>
+                            <a href="{{ route('products.show', $product->id) }}" class="btn-primary px-4 py-2 rounded-lg text-white text-sm">
+                                Shop Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card p-12 text-center" data-aos="fade-up">
+                <i class="fas fa-church text-orange-500 text-5xl mb-6"></i>
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Ready to Grow Your Faith?</h2>
+                <p class="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
+                    Join thousands of students and associates across Kenya in transforming lives through faith and knowledge
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <a href="{{ route('register.student') }}" class="btn-primary px-8 py-3 rounded-lg text-white font-semibold inline-flex items-center justify-center">
+                        <i class="fas fa-graduation-cap mr-2"></i> Register as Student
+                    </a>
+                    <a href="{{ route('register.associate') }}" class="btn-outline px-8 py-3 rounded-lg text-orange-500 font-semibold inline-flex items-center justify-center">
+                        <i class="fas fa-briefcase mr-2"></i> Join as Associate
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-orange-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex justify-center space-x-6 mb-6">
+                    <a href="#" class="text-gray-400 hover:text-orange-500 transition">
+                        <i class="fab fa-facebook-f text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-orange-500 transition">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-orange-500 transition">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-orange-500 transition">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </a>
+                </div>
+                <p class="text-gray-500 text-sm">
+                    &copy; {{ date('Y') }} FOCUS Kenya. All rights reserved.
+                </p>
+                <p class="text-gray-600 text-xs mt-2">
+                    Equipping the Next Generation Through Faith & Knowledge
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+    </script>
 </body>
 
 </html>

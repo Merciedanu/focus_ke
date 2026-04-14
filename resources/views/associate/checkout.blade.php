@@ -20,8 +20,8 @@
 
                     <div class="space-y-3">
                         <label class="flex items-center p-4 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-700/50 transition">
-                            <input type="radio" name="payment_method" value="mpesa" class="mr-3 text-purple-500" required>
-                            <i class="fab fa-mpesa text-green-500 text-2xl mr-3"></i>
+                            <input type="radio" name="payment_method" value="mpesa" class="mr-3 text-orange-500" required>
+                            <i class="fas fa-mobile-alt text-green-500 text-2xl mr-3"></i>
                             <div>
                                 <p class="text-white font-semibold">M-Pesa</p>
                                 <p class="text-gray-400 text-sm">Pay using M-Pesa STK Push</p>
@@ -29,7 +29,7 @@
                         </label>
 
                         <label class="flex items-center p-4 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-700/50 transition">
-                            <input type="radio" name="payment_method" value="cash" class="mr-3 text-purple-500">
+                            <input type="radio" name="payment_method" value="cash" class="mr-3 text-orange-500">
                             <i class="fas fa-money-bill-wave text-yellow-500 text-2xl mr-3"></i>
                             <div>
                                 <p class="text-white font-semibold">Cash on Pickup</p>
@@ -41,12 +41,12 @@
                     <div id="mpesaFields" class="mt-4 hidden">
                         <label class="block text-gray-300 mb-2">M-Pesa Phone Number</label>
                         <input type="tel" name="mpesa_phone" placeholder="0712345678"
-                            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-purple-500 focus:outline-none">
+                            class="w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white focus:border-orange-500 focus:outline-none">
                         <p class="text-gray-500 text-xs mt-2">You will receive a prompt on your phone to complete payment</p>
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white py-3 rounded-lg font-semibold hover:scale-105 transition-transform">
+                <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 rounded-lg font-semibold hover:scale-105 transition-transform">
                     Place Order
                 </button>
             </form>
@@ -81,7 +81,7 @@
     .glass-card {
         background: rgba(15, 23, 42, 0.8);
         backdrop-filter: blur(12px);
-        border: 1px solid rgba(168, 85, 247, 0.2);
+        border: 1px solid rgba(249, 115, 22, 0.2);
         border-radius: 1rem;
     }
 </style>

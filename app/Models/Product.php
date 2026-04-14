@@ -25,6 +25,8 @@ class Product extends Model
         'low_stock_threshold' => 'integer',
     ];
 
+    protected $appends = ['student_price', 'associate_price', 'stock_quantity', 'display_price', 'savings'];
+
     // Relationships
     public function category(): BelongsTo
     {
@@ -46,13 +48,22 @@ class Product extends Model
         return $this->hasMany(StockMovement::class);
     }
 
-    // Get current stock quantity
+    public function orderItems(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function lowStockAlerts(): HasMany
+    {
+        return $this->hasMany(LowStockAlert::class);
+    }
+
+    // Stock Methods
     public function getStockQuantityAttribute()
     {
         return $this->stock ? $this->stock->quantity : 0;
     }
 
-    // Get stock status badge
     public function getStockStatusAttribute()
     {
         $quantity = $this->stock_quantity;
@@ -66,7 +77,12 @@ class Product extends Model
         }
     }
 
-    // Get price for user type (Main method)
+    public function refreshStock()
+    {
+        return $this->fresh('stock');
+    }
+
+    // Price Methods
     public function getPriceForUserType($userType)
     {
         $price = $this->prices()
@@ -77,28 +93,62 @@ class Product extends Model
         return $price ? $price->price : 0;
     }
 
-    // Alias method for backward compatibility
+    // Get associate price (full price)
+    public function getAssociatePriceAttribute()
+    {
+        return $this->getPriceForUserType('associate');
+    }
+
+    // Get student price with 30% discount (auto-calculated from associate price)
+    public function getStudentPriceAttribute()
+    {
+        $associatePrice = $this->getAssociatePriceAttribute();
+        // ONLY 30% discount: Student Price = Associate Price × 0.7
+        return round($associatePrice * 0.7, 2);
+    }
+
+    // Get display price based on user type (NO extra 10% here)
+    public function getDisplayPriceAttribute()
+    {
+        if (auth()->check() && auth()->user()->user_type === 'student') {
+            // Students see the 30% discounted price
+            return $this->student_price;
+        }
+        // Associates and guests see full price
+        return $this->associate_price;
+    }
+
+    // Get savings amount for students
+    public function getSavingsAttribute()
+    {
+        if (auth()->check() && auth()->user()->user_type === 'student') {
+            return round($this->associate_price - $this->student_price, 2);
+        }
+        return 0;
+    }
+
+    // Get savings percentage
+    public function getSavingsPercentageAttribute()
+    {
+        if ($this->associate_price > 0) {
+            return round(($this->savings / $this->associate_price) * 100);
+        }
+        return 0;
+    }
+
+    // Get price based on user type
     public function getPrice($userType = null)
     {
         if (!$userType && auth()->check()) {
             $userType = auth()->user()->user_type;
         } elseif (!$userType) {
-            $userType = 'student';
+            $userType = 'guest';
         }
 
-        return $this->getPriceForUserType($userType);
-    }
-
-    // Get student price
-    public function getStudentPriceAttribute()
-    {
-        return $this->getPriceForUserType('student');
-    }
-
-    // Get associate price
-    public function getAssociatePriceAttribute()
-    {
-        return $this->getPriceForUserType('associate');
+        if ($userType === 'student') {
+            return $this->student_price;
+        }
+        return $this->associate_price;
     }
 
     // Update stock with audit trail
@@ -134,7 +184,6 @@ class Product extends Model
 
         $this->stock->save();
 
-        // Log movement
         StockMovement::create([
             'product_id' => $this->id,
             'quantity_change' => $type === 'remove' ? -$quantity : $quantity,
@@ -148,7 +197,6 @@ class Product extends Model
             'notes' => $notes
         ]);
 
-        // Check for low stock alert
         if ($this->stock->quantity <= $this->low_stock_threshold) {
             $this->createLowStockAlert();
         }
@@ -169,5 +217,23 @@ class Product extends Model
                 'status' => 'new'
             ]
         );
+    }
+
+    // Scopes
+    public function scopeLowStock($query)
+    {
+        return $query->whereHas('stock', function ($q) {
+            $q->whereColumn('quantity', '<=', 'products.low_stock_threshold');
+        });
+    }
+
+    public function scopeFromSource($query, $source)
+    {
+        return $query->where('source', $source);
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
     }
 }

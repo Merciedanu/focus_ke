@@ -11,13 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- AOS Animation -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 
     <style>
         * {
@@ -33,10 +27,8 @@
             min-height: 100vh;
         }
 
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
-            height: 8px;
         }
 
         ::-webkit-scrollbar-track {
@@ -49,45 +41,6 @@
             border-radius: 10px;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(135deg, #ea580c, #f97316);
-        }
-
-        /* Glass Morphism */
-        .glass {
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(249, 115, 22, 0.2);
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.5s ease-out;
-        }
-
-        /* Typography */
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-
-        /* Nav Item Styles */
         .nav-item {
             display: flex;
             align-items: center;
@@ -111,33 +64,68 @@
             border-left: 3px solid #f97316;
         }
 
-        .nav-item i {
-            width: 20px;
-            font-size: 1rem;
+        /* Product Image Styles */
+        .product-image-container {
+            position: relative;
+            width: 100%;
+            height: 14rem;
+            overflow: hidden;
+            background-color: rgb(31, 41, 55);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transition: transform 0.5s ease;
+        }
+
+        .product-image:hover {
+            transform: scale(1.1);
+        }
+
+        /* Fallback for no image */
+        .no-image {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #4b5563;
+            font-size: 3rem;
         }
     </style>
 </head>
 
 <body>
-    <!-- Main Layout with Sidebar -->
     <div class="flex">
-        <!-- Sidebar -->
         @auth
-        @php
-        $user = auth()->user();
-        $userType = $user->user_type;
-        @endphp
+        <?php
+        $currentUser = auth()->user();
+        $currentUserType = $currentUser->user_type;
+        $profilePic = $currentUser->profile_picture ?? null;
+        $hasPic = $profilePic && file_exists(public_path($profilePic));
+        ?>
         <div class="fixed left-0 top-0 h-full w-64 bg-[#0f172a] border-r border-orange-500/20 z-30 overflow-y-auto">
             <div class="flex flex-col h-full">
+
                 <!-- Logo Section -->
                 <div class="p-6 border-b border-orange-500/20">
                     <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-cross text-white text-xl"></i>
-                        </div>
+                        <?php if (file_exists(public_path('images/logo.png'))): ?>
+                            <img src="<?php echo asset('images/logo.png'); ?>" alt="FOCUS Kenya" class="h-10 w-auto object-contain">
+                        <?php elseif (file_exists(public_path('uploads/settings/logo.png'))): ?>
+                            <img src="<?php echo asset('uploads/settings/logo.png'); ?>" alt="FOCUS Kenya" class="h-10 w-auto object-contain">
+                        <?php else: ?>
+                            <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-cross text-white text-xl"></i>
+                            </div>
+                        <?php endif; ?>
                         <div>
                             <h2 class="text-white font-bold text-lg">FOCUS Kenya</h2>
-                            <p class="text-xs text-gray-400 capitalize">{{ str_replace('_', ' ', $userType) }}</p>
+                            <p class="text-xs text-gray-400 capitalize"><?php echo str_replace('_', ' ', $currentUserType); ?></p>
                         </div>
                     </div>
                 </div>
@@ -145,159 +133,79 @@
                 <!-- User Info -->
                 <div class="p-4 border-b border-orange-500/20">
                     <div class="flex items-center space-x-3">
-                        <div class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center">
-                            @if($user->profile_picture)
-                            <img src="{{ asset($user->profile_picture) }}" class="w-full h-full rounded-full object-cover">
-                            @else
-                            <i class="fas fa-user text-gray-400 text-lg"></i>
-                            @endif
+                        <div class="w-10 h-10 rounded-full overflow-hidden bg-gray-700 flex items-center justify-center">
+                            <?php if ($hasPic): ?>
+                                <img src="<?php echo asset($profilePic); ?>" class="w-full h-full object-cover">
+                            <?php else: ?>
+                                <div class="w-full h-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold"><?php echo strtoupper(substr($currentUser->first_name, 0, 1)); ?><?php echo strtoupper(substr($currentUser->last_name, 0, 1)); ?></span>
+                                </div>
+                            <?php endif; ?>
                         </div>
                         <div>
-                            <p class="text-white text-sm font-semibold">{{ $user->first_name }} {{ $user->last_name }}</p>
-                            <p class="text-xs text-gray-400">{{ $user->email }}</p>
+                            <p class="text-white text-sm font-semibold"><?php echo $currentUser->first_name; ?> <?php echo $currentUser->last_name; ?></p>
+                            <p class="text-xs text-gray-400"><?php echo $currentUser->email; ?></p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Navigation Menu -->
+                <!-- Navigation -->
                 <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
-                    @switch($userType)
-                    @case('student')
-                    <a href="{{ route('student.dashboard') }}" class="nav-item {{ request()->routeIs('student.dashboard') ? 'active' : '' }}">
-                        <i class="fas fa-chart-line w-5"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('products.index') }}" class="nav-item {{ request()->routeIs('products.*') ? 'active' : '' }}">
-                        <i class="fas fa-store w-5"></i>
-                        <span>Products</span>
-                    </a>
-                    <a href="{{ route('student.cart') }}" class="nav-item {{ request()->routeIs('student.cart') ? 'active' : '' }}">
-                        <i class="fas fa-shopping-cart w-5"></i>
-                        <span>Cart</span>
-                        <span id="cartBadge" class="ml-auto bg-orange-500 text-white text-xs rounded-full px-2 py-0.5">0</span>
-                    </a>
-                    <a href="{{ route('student.orders') }}" class="nav-item {{ request()->routeIs('student.orders*') ? 'active' : '' }}">
-                        <i class="fas fa-shopping-bag w-5"></i>
-                        <span>My Orders</span>
-                    </a>
-                    <a href="{{ route('student.profile') }}" class="nav-item {{ request()->routeIs('student.profile') ? 'active' : '' }}">
-                        <i class="fas fa-user w-5"></i>
-                        <span>Profile</span>
-                    </a>
-                    @break
+                    <?php if ($currentUserType == 'student'): ?>
+                        <a href="<?php echo route('student.dashboard'); ?>" class="nav-item">📊 Dashboard</a>
+                        <a href="<?php echo route('products.index'); ?>" class="nav-item">🛍️ Products</a>
+                        <a href="<?php echo route('student.cart'); ?>" class="nav-item">🛒 Cart <span id="cartBadge" class="ml-auto bg-orange-500 text-white text-xs rounded-full px-2 py-0.5">0</span></a>
+                        <a href="<?php echo route('student.orders'); ?>" class="nav-item">📦 My Orders</a>
+                        <a href="<?php echo route('student.profile'); ?>" class="nav-item">👤 Profile</a>
 
-                    @case('associate')
-                    <a href="{{ route('associate.dashboard') }}" class="nav-item {{ request()->routeIs('associate.dashboard') ? 'active' : '' }}">
-                        <i class="fas fa-chart-line w-5"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('associate.products') }}" class="nav-item {{ request()->routeIs('associate.products') ? 'active' : '' }}">
-                        <i class="fas fa-store w-5"></i>
-                        <span>Products</span>
-                    </a>
-                    <a href="{{ route('associate.cart') }}" class="nav-item {{ request()->routeIs('associate.cart') ? 'active' : '' }}">
-                        <i class="fas fa-shopping-cart w-5"></i>
-                        <span>Cart</span>
-                    </a>
-                    <a href="{{ route('associate.orders') }}" class="nav-item {{ request()->routeIs('associate.orders*') ? 'active' : '' }}">
-                        <i class="fas fa-shopping-bag w-5"></i>
-                        <span>My Orders</span>
-                    </a>
-                    <a href="{{ route('associate.profile') }}" class="nav-item {{ request()->routeIs('associate.profile') ? 'active' : '' }}">
-                        <i class="fas fa-user w-5"></i>
-                        <span>Profile</span>
-                    </a>
-                    @break
+                    <?php elseif ($currentUserType == 'associate'): ?>
+                        <a href="<?php echo route('associate.dashboard'); ?>" class="nav-item">📊 Dashboard</a>
+                        <a href="<?php echo route('associate.products'); ?>" class="nav-item">🛍️ Products</a>
+                        <a href="<?php echo route('associate.cart'); ?>" class="nav-item">🛒 Cart</a>
+                        <a href="<?php echo route('associate.orders'); ?>" class="nav-item">📦 My Orders</a>
+                        <a href="<?php echo route('associate.profile'); ?>" class="nav-item">👤 Profile</a>
 
-                    @case('stem')
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-chalkboard-user w-5"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-clock w-5"></i>
-                        <span>Pending Approvals</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-box-open w-5"></i>
-                        <span>Pickup List</span>
-                    </a>
-                    @break
+                    <?php elseif ($currentUserType == 'tatua_staff'): ?>
+                        <a href="<?php echo route('tatua.dashboard'); ?>" class="nav-item">📊 Dashboard</a>
+                        <a href="<?php echo route('tatua.products.index'); ?>" class="nav-item">👕 Products</a>
+                        <a href="<?php echo route('tatua.stock.management'); ?>" class="nav-item">📦 Stock</a>
+                        <a href="<?php echo route('tatua.pickups'); ?>" class="nav-item">🚚 Pickups</a>
+                        <a href="<?php echo route('tatua.profile'); ?>" class="nav-item">👤 Profile</a>
 
-                    @case('cmf')
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-chalkboard-user w-5"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-clock w-5"></i>
-                        <span>Pending Approvals</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-box-open w-5"></i>
-                        <span>Pickup List</span>
-                    </a>
-                    @break
+                    <?php elseif ($currentUserType == 'bookstalls_staff'): ?>
+                        <a href="<?php echo route('bookstalls.dashboard'); ?>" class="nav-item">📊 Dashboard</a>
+                        <a href="<?php echo route('bookstalls.products.index'); ?>" class="nav-item">📚 Products</a>
+                        <a href="<?php echo route('bookstalls.stock.management'); ?>" class="nav-item">📦 Stock</a>
+                        <a href="<?php echo route('bookstalls.pickups'); ?>" class="nav-item">🚚 Pickups</a>
+                        <a href="<?php echo route('bookstalls.profile'); ?>" class="nav-item">👤 Profile</a>
 
-                    @case('tatua_staff')
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-tshirt w-5"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-boxes w-5"></i>
-                        <span>Stock Management</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-truck w-5"></i>
-                        <span>Pickup Requests</span>
-                    </a>
-                    @break
+                    <?php elseif ($currentUserType == 'stem'): ?>
+                        <a href="<?php echo route('stem.dashboard'); ?>" class="nav-item">📊 Dashboard</a>
+                        <a href="<?php echo route('stem.pending-approvals'); ?>" class="nav-item">⏳ Pending</a>
+                        <a href="<?php echo route('stem.pickup-list'); ?>" class="nav-item">📦 Pickups</a>
+                        <a href="<?php echo route('stem.profile'); ?>" class="nav-item">👤 Profile</a>
 
-                    @case('bookstalls_staff')
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-book w-5"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-boxes w-5"></i>
-                        <span>Stock Management</span>
-                    </a>
-                    <a href="#" class="nav-item">
-                        <i class="fas fa-truck w-5"></i>
-                        <span>Pickup Requests</span>
-                    </a>
-                    @break
+                    <?php elseif ($currentUserType == 'cmf'): ?>
+                        <a href="<?php echo route('cmf.dashboard'); ?>" class="nav-item">📊 Dashboard</a>
+                        <a href="<?php echo route('cmf.pending-approvals'); ?>" class="nav-item">⏳ Pending</a>
+                        <a href="<?php echo route('cmf.pickup-list'); ?>" class="nav-item">📦 Pickups</a>
+                        <a href="<?php echo route('cmf.profile'); ?>" class="nav-item">👤 Profile</a>
 
-                    @case('admin')
-                    @case('super_admin')
-                    <a href="{{ route('admin.dashboard') }}" class="nav-item">
-                        <i class="fas fa-chart-line w-5"></i>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="{{ route('admin.products.index') }}" class="nav-item">
-                        <i class="fas fa-boxes w-5"></i>
-                        <span>Products</span>
-                    </a>
-                    <a href="{{ route('admin.orders.index') }}" class="nav-item">
-                        <i class="fas fa-shopping-cart w-5"></i>
-                        <span>Orders</span>
-                    </a>
-                    <a href="{{ route('admin.users.index') }}" class="nav-item">
-                        <i class="fas fa-users w-5"></i>
-                        <span>Users</span>
-                    </a>
-                    @break
-                    @endswitch
+                    <?php elseif ($currentUserType == 'admin' || $currentUserType == 'super_admin'): ?>
+                        <a href="<?php echo route('admin.dashboard'); ?>" class="nav-item">📊 Dashboard</a>
+                        <a href="<?php echo route('admin.orders.index'); ?>" class="nav-item">🛒 Orders</a>
+                        <a href="<?php echo route('admin.users.index'); ?>" class="nav-item">👥 Users</a>
+                        <a href="<?php echo route('admin.logo.index'); ?>" class="nav-item">🖼️ Logo Settings</a>
+                        <a href="<?php echo route('admin.profile'); ?>" class="nav-item">👤 Profile</a>
+                    <?php endif; ?>
                 </nav>
 
-                <!-- Footer / Logout -->
+                <!-- Logout -->
                 <div class="p-4 border-t border-orange-500/20">
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
+                    <form method="POST" action="<?php echo route('logout'); ?>">
+                        <?php echo csrf_field(); ?>
                         <button type="submit" class="nav-item w-full text-left text-red-400 hover:bg-red-500/10">
-                            <i class="fas fa-sign-out-alt w-5"></i>
-                            <span>Logout</span>
+                            <i class="fas fa-sign-out-alt w-5"></i> Logout
                         </button>
                     </form>
                 </div>
@@ -305,114 +213,161 @@
         </div>
         @endauth
 
-        <!-- Main Content -->
-        <main class="flex-1 min-h-screen transition-all duration-300" style="margin-left: {{ auth()->check() ? '256px' : '0' }}">
-            @auth
-            <!-- Top Navbar for Mobile -->
-            <div class="lg:hidden fixed top-0 left-0 right-0 bg-[#0f172a]/80 backdrop-blur-md border-b border-orange-500/20 z-20">
-                <div class="flex items-center justify-between p-4">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-cross text-white text-sm"></i>
-                        </div>
-                        <span class="text-white font-bold">FOCUS Kenya</span>
-                    </div>
-                    <button id="mobileMenuBtn" class="text-white">
-                        <i class="fas fa-bars text-2xl"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Mobile Menu Overlay -->
-            <div id="mobileMenu" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden">
-                <div class="w-64 bg-[#0f172a] h-full overflow-y-auto">
-                    <div class="p-4 border-b border-orange-500/20">
-                        <div class="flex justify-between items-center">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
-                                    <i class="fas fa-cross text-white"></i>
-                                </div>
-                                <span class="text-white font-bold">FOCUS Kenya</span>
-                            </div>
-                            <button id="closeMenuBtn" class="text-gray-400">
-                                <i class="fas fa-times text-xl"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div id="mobileNavContent"></div>
-                </div>
-            </div>
-            @endauth
-
-            <div class="p-4 md:p-6 lg:p-8 pt-20 lg:pt-8">
+        <main class="flex-1 min-h-screen" style="margin-left: <?php echo auth()->check() ? '256px' : '0'; ?>">
+            <div class="p-6 md:p-8">
                 @yield('content')
             </div>
         </main>
     </div>
 
     <script>
-        AOS.init({
-            duration: 1000,
-            once: true,
-            offset: 100
-        });
-
-        @auth
-        // Mobile menu functionality
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        const closeMenuBtn = document.getElementById('closeMenuBtn');
-
-        if (mobileMenuBtn) {
-            mobileMenuBtn.addEventListener('click', () => {
-                mobileMenu.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
-            });
-        }
-
-        if (closeMenuBtn) {
-            closeMenuBtn.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-                document.body.style.overflow = '';
-            });
-        }
-
-        // Copy sidebar content to mobile
-        function copySidebarToMobile() {
-            const sidebar = document.querySelector('.fixed.left-0.top-0');
-            const mobileNav = document.getElementById('mobileNavContent');
-            if (sidebar && mobileNav) {
-                const clone = sidebar.cloneNode(true);
-                clone.classList.remove('fixed', 'left-0', 'top-0', 'w-64');
-                clone.style.position = 'relative';
-                clone.style.width = '100%';
-                mobileNav.innerHTML = '';
-                mobileNav.appendChild(clone);
-            }
-        }
-
-        setTimeout(copySidebarToMobile, 100);
-
-        // Update cart badge for student
-        @if(isset($userType) && $userType === 'student')
-
         function updateCartCount(count) {
-            const badges = document.querySelectorAll('#cartBadge');
-            badges.forEach(badge => {
-                if (badge) badge.textContent = count;
-            });
+            var badge = document.getElementById('cartBadge');
+            if (badge) badge.textContent = count;
         }
 
-        fetch('{{ route("student.cart.count") }}')
-            .then(response => response.json())
-            .then(data => {
-                if (data.count) {
-                    updateCartCount(data.count);
+        <?php if (auth()->check() && auth()->user()->user_type == 'student'): ?>
+            fetch('<?php echo route("student.cart.count"); ?>')
+                .then(function(r) {
+                    return r.json();
+                })
+                .then(function(d) {
+                    if (d.count) updateCartCount(d.count);
+                })
+                .catch(function(e) {
+                    console.log(e);
+                });
+        <?php endif; ?>
+    </script>
+
+    <!-- Real-time Stock Update Script (moved to bottom for better performance) -->
+    <script>
+        // Real-time Stock Manager
+        (function() {
+            let productElements = {};
+            let pollingInterval = null;
+            let isPolling = false;
+
+            function scanProducts() {
+                const elements = document.querySelectorAll('[data-product-id]');
+                for (let i = 0; i < elements.length; i++) {
+                    const element = elements[i];
+                    const id = element.getAttribute('data-product-id');
+                    if (!productElements[id]) {
+                        productElements[id] = [];
+                    }
+                    if (productElements[id].indexOf(element) === -1) {
+                        productElements[id].push(element);
+                    }
                 }
-            })
-            .catch(error => console.log('Cart count error:', error));
-        @endif
-        @endauth
+            }
+
+            function updateProductDisplay(productId, data) {
+                const elements = productElements[productId];
+                if (!elements) return;
+
+                for (let i = 0; i < elements.length; i++) {
+                    const element = elements[i];
+
+                    // Update stock quantity
+                    const qtySpan = element.querySelector('.stock-quantity');
+                    if (qtySpan) {
+                        qtySpan.textContent = data.available_stock;
+                    }
+
+                    // Update stock badge
+                    const badge = element.querySelector('.stock-badge');
+                    if (badge) {
+                        const newClass = data.available_stock <= 0 ? 'bg-red-500' : (data.available_stock <= 5 ? 'bg-yellow-500' : 'bg-green-500');
+                        const newIcon = data.available_stock <= 0 ? 'fa-times-circle' : (data.available_stock <= 5 ? 'fa-exclamation-triangle' : 'fa-check-circle');
+                        const newText = data.available_stock <= 0 ? 'Out of Stock' : (data.available_stock <= 5 ? 'Low Stock' : 'In Stock');
+
+                        badge.className = `stock-badge inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${newClass} bg-opacity-20`;
+                        badge.innerHTML = `<i class="fas ${newIcon} mr-1"></i><span class="stock-text">${newText}</span>`;
+                    }
+
+                    // Update add to cart button
+                    const addBtn = element.querySelector('.add-to-cart-btn');
+                    if (addBtn) {
+                        const btnSpan = addBtn.querySelector('.btn-text');
+                        if (data.available_stock <= 0) {
+                            addBtn.disabled = true;
+                            if (btnSpan) btnSpan.textContent = 'Out of Stock';
+                        } else if (addBtn.disabled) {
+                            addBtn.disabled = false;
+                            if (btnSpan) btnSpan.textContent = 'Add to Cart';
+                        }
+                    }
+                }
+            }
+
+            function fetchAllStocks() {
+                if (isPolling) return;
+                isPolling = true;
+
+                const ids = Object.keys(productElements);
+                if (ids.length === 0) {
+                    isPolling = false;
+                    return;
+                }
+
+                fetch('/api/stock/batch', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: JSON.stringify({
+                            product_ids: ids
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.stocks) {
+                            for (const id in data.stocks) {
+                                updateProductDisplay(id, data.stocks[id]);
+                            }
+                        }
+                    })
+                    .catch(error => console.error('Stock fetch error:', error))
+                    .finally(() => {
+                        isPolling = false;
+                    });
+            }
+
+            function startPolling() {
+                if (pollingInterval) clearInterval(pollingInterval);
+                pollingInterval = setInterval(fetchAllStocks, 3000);
+                fetchAllStocks();
+            }
+
+            // Initialize when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function() {
+                    scanProducts();
+                    startPolling();
+
+                    const observer = new MutationObserver(function() {
+                        setTimeout(scanProducts, 100);
+                    });
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+                });
+            } else {
+                scanProducts();
+                startPolling();
+
+                const observer = new MutationObserver(function() {
+                    setTimeout(scanProducts, 100);
+                });
+                observer.observe(document.body, {
+                    childList: true,
+                    subtree: true
+                });
+            }
+        })();
     </script>
 </body>
 

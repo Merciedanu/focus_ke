@@ -12,15 +12,12 @@ use App\Models\LowStockAlert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
-use Intervention\Image\Facades\Image;
 
 class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Product::with(['category', 'stock', 'prices' => function ($q) {
-            $q->where('is_current', true);
-        }]);
+        $query = Product::with(['category', 'stock']);
 
         // Filter by source
         if ($request->has('source') && in_array($request->source, ['tatua', 'bookstalls'])) {
@@ -33,8 +30,6 @@ class ProductController extends Controller
                 $query->where('is_active', true);
             } elseif ($request->status === 'inactive') {
                 $query->where('is_active', false);
-            } elseif ($request->status === 'low_stock') {
-                $query->lowStock();
             }
         }
 
@@ -48,38 +43,7 @@ class ProductController extends Controller
             });
         }
 
-        // Sort
-        $sort = $request->get('sort', 'latest');
-        switch ($sort) {
-            case 'latest':
-                $query->orderBy('created_at', 'desc');
-                break;
-            case 'oldest':
-                $query->orderBy('created_at', 'asc');
-                break;
-            case 'name_asc':
-                $query->orderBy('name', 'asc');
-                break;
-            case 'name_desc':
-                $query->orderBy('name', 'desc');
-                break;
-            case 'stock_low':
-                $query->orderBy(
-                    ProductStock::select('quantity')
-                        ->whereColumn('product_id', 'products.id'),
-                    'asc'
-                );
-                break;
-            case 'stock_high':
-                $query->orderBy(
-                    ProductStock::select('quantity')
-                        ->whereColumn('product_id', 'products.id'),
-                    'desc'
-                );
-                break;
-        }
-
-        $products = $query->paginate(20)->withQueryString();
+        $products = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
         $sources = ['tatua' => 'TATUA', 'bookstalls' => 'Bookstalls'];
 
         return view('admin.products.index', compact('products', 'sources'));
@@ -103,8 +67,7 @@ class ProductController extends Controller
             'source' => 'required|in:tatua,bookstalls',
             'low_stock_threshold' => 'required|integer|min:1',
             'is_active' => 'boolean',
-            'student_price' => 'required|numeric|min:0',
-            'associate_price' => 'required|numeric|min:0',
+            'associate_price' => 'required|numeric|min:0', // Only associate price required now
             'initial_stock' => 'required|integer|min:0',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -112,18 +75,15 @@ class ProductController extends Controller
         DB::beginTransaction();
 
         try {
-            // Generate SKU if not provided
             if (empty($validated['sku'])) {
                 $validated['sku'] = $this->generateSku($validated['name'], $validated['source']);
             }
 
-            // Handle image upload
             $imagePath = null;
             if ($request->hasFile('image')) {
-                $imagePath = $this->uploadImage($request->file('image'), $validated['sku']);
+                $imagePath = $this->uploadImage($request->file('image'));
             }
 
-            // Create product
             $product = Product::create([
                 'category_id' => $validated['category_id'],
                 'name' => $validated['name'],
@@ -135,15 +95,19 @@ class ProductController extends Controller
                 'image' => $imagePath,
             ]);
 
-            // Create prices
+            // Calculate student price (30% discount)
+            $studentPrice = round($validated['associate_price'] * 0.7, 2);
+
+            // Create student price (auto-calculated)
             ProductPrice::create([
                 'product_id' => $product->id,
                 'user_type' => 'student',
-                'price' => $validated['student_price'],
+                'price' => $studentPrice,
                 'effective_from' => now(),
                 'is_current' => true,
             ]);
 
+            // Create associate price
             ProductPrice::create([
                 'product_id' => $product->id,
                 'user_type' => 'associate',
@@ -152,38 +116,16 @@ class ProductController extends Controller
                 'is_current' => true,
             ]);
 
-            // Create stock
-            $stock = ProductStock::create([
+            ProductStock::create([
                 'product_id' => $product->id,
                 'quantity' => $validated['initial_stock'],
                 'last_restocked' => $validated['initial_stock'] > 0 ? now() : null,
             ]);
 
-            // Create stock movement record
-            if ($validated['initial_stock'] > 0) {
-                StockMovement::create([
-                    'product_id' => $product->id,
-                    'quantity_change' => $validated['initial_stock'],
-                    'previous_stock' => 0,
-                    'new_stock' => $validated['initial_stock'],
-                    'movement_type' => 'received',
-                    'reference_type' => 'restock',
-                    'reference_id' => $product->id,
-                    'performed_by' => auth()->id(),
-                    'notes' => 'Initial stock setup',
-                    'performed_at' => now(),
-                ]);
-
-                // Check low stock alert
-                if ($validated['initial_stock'] <= $validated['low_stock_threshold']) {
-                    $this->createLowStockAlert($product, $validated['initial_stock']);
-                }
-            }
-
             DB::commit();
 
             return redirect()->route('admin.products.index')
-                ->with('success', 'Product created successfully!');
+                ->with('success', 'Product created successfully! Student price auto-calculated with 30% discount.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error creating product: ' . $e->getMessage());
@@ -195,17 +137,12 @@ class ProductController extends Controller
         $categories = ProductCategory::where('is_active', true)->get();
         $sources = ['tatua' => 'TATUA', 'bookstalls' => 'Bookstalls'];
 
-        $studentPrice = $product->prices()
-            ->where('user_type', 'student')
-            ->where('is_current', true)
-            ->first();
-
         $associatePrice = $product->prices()
             ->where('user_type', 'associate')
             ->where('is_current', true)
             ->first();
 
-        return view('admin.products.edit', compact('product', 'categories', 'sources', 'studentPrice', 'associatePrice'));
+        return view('admin.products.edit', compact('product', 'categories', 'sources', 'associatePrice'));
     }
 
     public function update(Request $request, Product $product)
@@ -217,25 +154,21 @@ class ProductController extends Controller
             'source' => 'required|in:tatua,bookstalls',
             'low_stock_threshold' => 'required|integer|min:1',
             'is_active' => 'boolean',
-            'student_price' => 'required|numeric|min:0',
-            'associate_price' => 'required|numeric|min:0',
+            'associate_price' => 'required|numeric|min:0', // Only associate price
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         DB::beginTransaction();
 
         try {
-            // Handle image upload
             if ($request->hasFile('image')) {
-                // Delete old image
                 if ($product->image && Storage::disk('public')->exists($product->image)) {
                     Storage::disk('public')->delete($product->image);
                 }
-
-                $validated['image'] = $this->uploadImage($request->file('image'), $product->sku);
+                $imagePath = $this->uploadImage($request->file('image'));
+                $product->image = $imagePath;
             }
 
-            // Update product
             $product->update([
                 'category_id' => $validated['category_id'],
                 'name' => $validated['name'],
@@ -243,23 +176,26 @@ class ProductController extends Controller
                 'source' => $validated['source'],
                 'low_stock_threshold' => $validated['low_stock_threshold'],
                 'is_active' => $validated['is_active'] ?? true,
-                'image' => $validated['image'] ?? $product->image,
             ]);
 
-            // Update prices - mark old ones as not current
+            // Deactivate old prices
             ProductPrice::where('product_id', $product->id)
                 ->where('is_current', true)
                 ->update(['is_current' => false, 'effective_to' => now()]);
 
-            // Create new prices
+            // Calculate student price (30% discount)
+            $studentPrice = round($validated['associate_price'] * 0.7, 2);
+
+            // Create new student price (auto-calculated)
             ProductPrice::create([
                 'product_id' => $product->id,
                 'user_type' => 'student',
-                'price' => $validated['student_price'],
+                'price' => $studentPrice,
                 'effective_from' => now(),
                 'is_current' => true,
             ]);
 
+            // Create new associate price
             ProductPrice::create([
                 'product_id' => $product->id,
                 'user_type' => 'associate',
@@ -271,7 +207,7 @@ class ProductController extends Controller
             DB::commit();
 
             return redirect()->route('admin.products.index')
-                ->with('success', 'Product updated successfully!');
+                ->with('success', 'Product updated successfully! Student price auto-calculated.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error updating product: ' . $e->getMessage());
@@ -280,20 +216,17 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
-        // Check if product has orders
         if ($product->orderItems()->exists()) {
-            return back()->with('error', 'Cannot delete product with existing orders. You can deactivate it instead.');
+            return back()->with('error', 'Cannot delete product with existing orders.');
         }
 
         DB::beginTransaction();
 
         try {
-            // Delete image
             if ($product->image && Storage::disk('public')->exists($product->image)) {
                 Storage::disk('public')->delete($product->image);
             }
 
-            // Delete related records
             $product->prices()->delete();
             $product->stock()->delete();
             $product->stockMovements()->delete();
@@ -334,13 +267,11 @@ class ProductController extends Controller
             $oldQuantity = $stock->quantity;
             $newQuantity = $oldQuantity + $validated['quantity'];
 
-            // Update stock
             $stock->update([
                 'quantity' => $newQuantity,
                 'last_restocked' => now(),
             ]);
 
-            // Create stock movement record
             StockMovement::create([
                 'product_id' => $product->id,
                 'quantity_change' => $validated['quantity'],
@@ -354,17 +285,10 @@ class ProductController extends Controller
                 'performed_at' => now(),
             ]);
 
-            // Check and resolve low stock alert
-            if ($newQuantity > $product->low_stock_threshold) {
-                $this->resolveLowStockAlert($product);
-            } else {
-                $this->createLowStockAlert($product, $newQuantity);
-            }
-
             DB::commit();
 
             return redirect()->route('admin.products.stock', $product)
-                ->with('success', 'Stock added successfully! Current stock: ' . $newQuantity);
+                ->with('success', 'Stock added successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error adding stock: ' . $e->getMessage());
@@ -374,7 +298,7 @@ class ProductController extends Controller
     public function adjustStock(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'new_quantity' => 'required|integer|min:0',
+            'quantity' => 'required|integer|min:0',
             'notes' => 'required|string|max:500',
         ]);
 
@@ -383,13 +307,11 @@ class ProductController extends Controller
         try {
             $stock = $product->stock;
             $oldQuantity = $stock->quantity;
-            $newQuantity = $validated['new_quantity'];
+            $newQuantity = $validated['quantity'];
             $quantityChange = $newQuantity - $oldQuantity;
 
-            // Update stock
             $stock->update(['quantity' => $newQuantity]);
 
-            // Create stock movement record
             StockMovement::create([
                 'product_id' => $product->id,
                 'quantity_change' => $quantityChange,
@@ -403,17 +325,10 @@ class ProductController extends Controller
                 'performed_at' => now(),
             ]);
 
-            // Check low stock alert
-            if ($newQuantity <= $product->low_stock_threshold) {
-                $this->createLowStockAlert($product, $newQuantity);
-            } else {
-                $this->resolveLowStockAlert($product);
-            }
-
             DB::commit();
 
             return redirect()->route('admin.products.stock', $product)
-                ->with('success', 'Stock adjusted successfully! New stock: ' . $newQuantity);
+                ->with('success', 'Stock adjusted successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error adjusting stock: ' . $e->getMessage());
@@ -423,10 +338,8 @@ class ProductController extends Controller
     public function toggleStatus(Product $product)
     {
         $product->update(['is_active' => !$product->is_active]);
-
         $status = $product->is_active ? 'activated' : 'deactivated';
-        return redirect()->route('admin.products.index')
-            ->with('success', "Product {$status} successfully!");
+        return redirect()->route('admin.products.index')->with('success', "Product {$status} successfully!");
     }
 
     public function bulkDelete(Request $request)
@@ -438,15 +351,12 @@ class ProductController extends Controller
 
         $products = Product::whereIn('id', $validated['products'])->get();
         $deletedCount = 0;
-        $errorCount = 0;
 
         foreach ($products as $product) {
             if ($product->orderItems()->exists()) {
-                $errorCount++;
                 continue;
             }
 
-            // Delete image
             if ($product->image && Storage::disk('public')->exists($product->image)) {
                 Storage::disk('public')->delete($product->image);
             }
@@ -458,13 +368,8 @@ class ProductController extends Controller
             $deletedCount++;
         }
 
-        $message = "Deleted {$deletedCount} products.";
-        if ($errorCount > 0) {
-            $message .= " Skipped {$errorCount} products with existing orders.";
-        }
-
         return redirect()->route('admin.products.index')
-            ->with('success', $message);
+            ->with('success', "Deleted {$deletedCount} products.");
     }
 
     // Helper Methods
@@ -473,10 +378,8 @@ class ProductController extends Controller
         $prefix = $source === 'tatua' ? 'TAT' : 'BKS';
         $base = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $name), 0, 5));
         $random = strtoupper(substr(uniqid(), -4));
-
         $sku = $prefix . '-' . $base . '-' . $random;
 
-        // Ensure uniqueness
         while (Product::where('sku', $sku)->exists()) {
             $random = strtoupper(substr(uniqid(), -4));
             $sku = $prefix . '-' . $base . '-' . $random;
@@ -485,48 +388,9 @@ class ProductController extends Controller
         return $sku;
     }
 
-    private function uploadImage($image, $sku)
+    private function uploadImage($file)
     {
-        $imageName = time() . '_' . $sku . '.' . $image->getClientOriginalExtension();
-        $path = $image->storeAs('products', $imageName, 'public');
-
-        // Resize image
-        $img = Image::make(Storage::disk('public')->path($path));
-        $img->resize(500, 500, function ($constraint) {
-            $constraint->aspectRatio();
-            $constraint->upsize();
-        });
-        $img->save();
-
-        return $path;
-    }
-
-    private function createLowStockAlert($product, $currentStock)
-    {
-        $alert = $product->lowStockAlerts()
-            ->where('status', 'new')
-            ->orWhere('status', 'acknowledged')
-            ->first();
-
-        if (!$alert) {
-            $product->lowStockAlerts()->create([
-                'current_stock' => $currentStock,
-                'threshold' => $product->low_stock_threshold,
-                'status' => 'new',
-            ]);
-        } else {
-            $alert->update(['current_stock' => $currentStock]);
-        }
-    }
-
-    private function resolveLowStockAlert($product)
-    {
-        $product->lowStockAlerts()
-            ->where('status', '!=', 'resolved')
-            ->update([
-                'status' => 'resolved',
-                'resolved_by' => auth()->id(),
-                'resolved_at' => now(),
-            ]);
+        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+        return $file->storeAs('products', $filename, 'public');
     }
 }

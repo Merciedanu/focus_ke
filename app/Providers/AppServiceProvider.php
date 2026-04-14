@@ -2,47 +2,35 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Blade;
-use App\Helpers\Helpers;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 class AppServiceProvider extends ServiceProvider
 {
-    public function boot()
+    public function boot(): void
     {
-        // Custom Blade directives
-        Blade::directive('money', function ($expression) {
-            return "<?php echo App\Helpers\Helpers::formatMoney($expression); ?>";
-        });
+        View::composer('layouts.app', function ($view) {
+            $siteLogo = null;
+            $siteName = 'FOCUS Kenya';
 
-        Blade::directive('date', function ($expression) {
-            return "<?php echo App\Helpers\Helpers::formatDate($expression); ?>";
-        });
+            if (Schema::hasTable('settings')) {
+                $logoSetting = DB::table('settings')->where('key', 'site_logo')->first();
+                $nameSetting = DB::table('settings')->where('key', 'site_name')->first();
 
-        Blade::directive('datetime', function ($expression) {
-            return "<?php echo App\Helpers\Helpers::formatDateTime($expression); ?>";
-        });
+                $siteLogo = $logoSetting ? $logoSetting->value : null;
+                $siteName = $nameSetting ? $nameSetting->value : 'FOCUS Kenya';
+            }
 
-        Blade::directive('truncate', function ($expression) {
-            list($text, $length) = explode(',', str_replace(['(', ')', ' '], '', $expression));
-            return "<?php echo App\Helpers\Helpers::truncate($text, $length); ?>";
+            $view->with('siteLogo', $siteLogo);
+            $view->with('siteName', $siteName);
+            $view->with('hasLogo', $siteLogo && file_exists(public_path($siteLogo)));
         });
+    }
 
-        Blade::directive('timeAgo', function ($expression) {
-            return "<?php echo App\Helpers\Helpers::timeAgo($expression); ?>";
-        });
-
-        Blade::directive('phone', function ($expression) {
-            return "<?php echo App\Helpers\Helpers::formatPhoneNumber($expression); ?>";
-        });
-
-        Blade::directive('userName', function ($expression) {
-            return "<?php echo App\Helpers\Helpers::getUserFullName($expression); ?>";
-        });
-
-        Blade::directive('remainingBalance', function ($expression) {
-            list($total, $paid) = explode(',', str_replace(['(', ')', ' '], '', $expression));
-            return "<?php echo App\Helpers\Helpers::formatMoney(App\Helpers\Helpers::getRemainingBalance($total, $paid)); ?>";
-        });
+    public function register(): void
+    {
+        //
     }
 }
